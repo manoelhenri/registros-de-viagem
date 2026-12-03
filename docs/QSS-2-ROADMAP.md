@@ -54,7 +54,7 @@ em [QSS-2-REGISTRO.md](QSS-2-REGISTRO.md); a direção de arte, em [QSS-2-ARTE.m
 | 1d | Modo demonstração (`?demo`, `?demo=tv`) e estados de envio no celular | Feita (3/12) |
 | 1e | Ambiente de homologação (config pronta; falta publicar o Worker de homologação) | Pendente: precisa do painel da Cloudflare |
 | 2 | Benchmark visual + roteiro de câmera + bíblia de arte | Benchmark por texto feito; capturas pendentes (ver QSS-2-BENCHMARK.md) |
-| 3 | Primeira entrega visual (os 8 itens do complemento 10) | Em andamento: prancha de materiais v1 e três Pastelzinhos enviados para escolha |
+| 3 | Primeira entrega visual (os 8 itens do complemento 10) | Em andamento: estilo B escolhido; feitos prancha v1, Pastelzinho B, Clóvis v2, corredor, pirâmide e teste de animação; faltam identidade sonora e demonstração do controle |
 | 4+ | Elenco, cenários, animações, modos | Bloqueado até aprovar a etapa 3 |
 
 ## Ordem de publicação quando houver aprovação

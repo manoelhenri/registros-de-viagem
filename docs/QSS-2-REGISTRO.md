@@ -4,6 +4,54 @@ Diário das etapas: o que foi feito, como foi testado, decisões e pendências. 
 "Teste real" = rodou de verdade (Node, navegador automatizado ou wrangler local). "Simulação" =
 modelo com hipóteses declaradas, não gente jogando.
 
+## 3/12/2026 (noite, 3): corredor das portas, pirâmide e teste de animação medido
+
+- **Clóvis v2:** cabeça 18% maior (presa a um pivô), pescoço mais curto e grosso, lantejoulas
+  maiores (agora leem como lantejoula), faixa dourada encostada no púlpito.
+- **Corredor das portas** (`corredor_portas.py`, 1920x1080, 64 amostras, 12,5 min): quatro
+  portas em arco com batente creme e lâmpadas de letreiro, três de madeira pintada com almofadas
+  e maçaneta, a Surpresa com cortina de veludo cortada no formato do arco; cortinas de palco e
+  bambinela; chão em xadrez. As plaquinhas saem em branco e o script grava a posição delas
+  (`-placas.json`); o navegador escreveu os temas por cima no teste (texto nítido, nada na imagem).
+- **Pirâmide** (`piramide.py`): dez degraus de madeira pintada nas cores da paleta, lâmpadas na
+  quina de degraus alternados, estrela dourada acesa no topo, céu de papelão pintado com nuvens
+  de feltro e estrelas de papel. A v1 (câmera baixa) ficou bonita mas errada para o jogo: não se
+  via o piso dos degraus, onde os bonecos ficam. A v2 sobe a câmera e aprofunda os degraus. O
+  script grava a linha de pouso e a escala de cada degrau (`-degraus.json`) para os sprites.
+- **Teste de animação** (`animacao_teste.py`): pulinho de comemoração do Pastelzinho, 12 quadros
+  a 12 qps, com antecipação, esticar e amassar, olhos e boca trocados no ar. Resultado medido
+  (real, não estimado):
+
+| Medida | Valor |
+|---|---|
+| Render por quadro (450x600, 32 amostras, 2 núcleos) | 17,8 a 18,9 s (média 18,2 s); 3 min 39 s no total |
+| Folha de sprites (corte comum 402x392, grade 4x3) | 1608x1176 px |
+| Arquivo WebP (qualidade 82, alfa) | 105 KB (PNG: 848 KB) |
+| Memória depois de decodificar | 7,2 MB por folha (largura x altura x 4 bytes) |
+| Reprodução no Chromium (corredor + 2 sprites + zoom de câmera + faixa animada, 1920x1080, 5 s) | 300 quadros de tela a 16,7 ms (p95 16,8 ms); 61 trocas de quadro da arte (12 qps); desenho por quadro 0,10 ms (p95 0,20 ms); heap JS 1,5 MB |
+
+  A arte troca de quadro a 12 qps enquanto câmera e interface andam na taxa da tela, no mesmo
+  laço (`requestAnimationFrame`): separação do complemento 7 comprovada no teste.
+
+### Limites propostos a partir da medição
+
+- **Memória de sprites na TV: até 96 MB decodificados ao mesmo tempo** (cerca de 13 folhas deste
+  tamanho). Carregar só as animações dos personagens que estão na sala e da fase atual; liberar
+  as outras. Com 8 personagens x ~10 animações carregados de uma vez seriam ~580 MB: inviável em
+  TV, por isso a regra de carregar por fase.
+- **Por folha:** até 8 MB decodificados e 150 KB em WebP.
+- **Custo de render do elenco:** ~1.200 quadros x 18 s ≈ 6 horas de CPU neste ambiente; dá para
+  fazer em lotes noturnos sem serviço pago.
+- Medição em TV real (Samsung 2019 a 2021) continua pendente: o Chromium daqui é desktop.
+
+### Autocrítica
+
+- Corredor: parede lisa demais (o desgaste da madeira não aparece de longe), o chão não reflete
+  as lâmpadas, e ainda é uma parede, não um corredor com profundidade em camadas.
+- Pirâmide v1: piso dos degraus invisível (corrigido na v2, ver imagem).
+- Animação: o pulo é baixo e as pernas esticam em vez de o corpo inteiro subir; falta a sombra de
+  contato no sprite (no GIF ela foi desenhada por cima, como o navegador fará).
+
 ## 3/12/2026 (noite, 2): estilo B aprovado, Pastelzinho B refinado e Clóvis v1
 
 - **Decisão do dono: estilo B ("Programa de auditório")** para todo o elenco.

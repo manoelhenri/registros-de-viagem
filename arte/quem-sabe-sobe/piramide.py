@@ -33,7 +33,7 @@ kit.limpar()
 
 DEGRAUS = 10
 ALTURA_D = 0.36
-FUNDO_D = 0.62
+FUNDO_D = 0.78  # piso fundo o bastante para o boneco caber de pé e aparecer
 CORES = ["#1FD1C1", "#FF4FA3", "#FFBE0B", "#9D87D7", "#83C98A", "#EF765F"]
 LAMPADA = kit.lampada("#FFD98A", 8.0, "lampadas")
 
@@ -166,7 +166,8 @@ for x in (-6, 6):
     sp.rotation_euler = (Vector((0, 3, 2)) - sp.location).to_track_quat("-Z", "Y").to_euler()
 kit.mundo("#1E1530", 0.2)
 bpy.context.scene.view_settings.exposure = -0.25
-cam = kit.camera(local=(0, -9.5, 1.6), alvo=(0, 3, 2.7), lente=30, foco=12, abertura=11)
+# câmera acima da base: o piso de cada degrau precisa aparecer (é onde os bonecos ficam)
+cam = kit.camera(local=(0, -10.5, 4.4), alvo=(0, 3.4, 2.75), lente=36, foco=13, abertura=11)
 kit.render(saida, LARG, ALT, AMOSTRAS)
 
 # linha de pouso de cada degrau na imagem (para os sprites)
