@@ -105,7 +105,10 @@ Leitura: adulto 200 palavras/min, criança 110, mais 2,5 s para decidir.
 
 - Publicar o Worker de homologação (`npx wrangler deploy --env homologacao`) e confirmar a
   prévia da branch `qss-2` no Cloudflare Pages: precisa de acesso ao painel/token da Cloudflare.
-- Prancha de materiais: segunda versão renderizada; aguardando revisão do dono.
+- Prancha de materiais, versão 1 (5 renders até aqui; ~5 min cada, 1600x1000, 64 amostras, CPU
+  de 2 núcleos): enviada ao dono. Autocrítica antes da revisão dele: massinha, papelão, plástico,
+  metal e lâmpada já se leem; o feltro ainda parece borracha, o desgaste da madeira só aparece de
+  perto (some na bancada) e o papel está chapado demais. Esses três são os próximos ajustes.
 - Etapa 2 (benchmark visual, roteiro de câmera) e o restante da primeira entrega visual.
 - Desligar o protocolo 1 uma semana depois da publicação (`ACEITA_V1 = false`).
 - Limitação conhecida da transição: um jogador que entrou pelo protocolo 1 continua com o id

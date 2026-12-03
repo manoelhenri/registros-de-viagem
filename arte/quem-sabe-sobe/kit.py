@@ -154,12 +154,20 @@ def madeira_pintada(cor, nome="madeira_pintada", desgaste=0.25):
 def feltro(cor, nome="feltro"):
     """Feltro: fibras finas, brilho aveludado nas bordas."""
     m, nt, b = _novo(nome)
-    b.inputs["Base Color"].default_value = rgb(cor)
-    b.inputs["Roughness"].default_value = 0.95
-    b.inputs["Sheen Weight"].default_value = 0.8
-    b.inputs["Sheen Roughness"].default_value = 0.4
-    fibras = _ruido(nt, 400, 16, 0.8)
-    _relevo(nt, b, fibras.outputs["Fac"], 0.35, 0.004)
+    # tufos: a cor varia em manchas pequenas, como feltro prensado
+    tufos = _ruido(nt, 28, 10, 0.75)
+    tom = nt.nodes.new("ShaderNodeValToRGB")
+    c = rgb(cor)
+    tom.color_ramp.elements[0].color = (c[0] * 0.72, c[1] * 0.72, c[2] * 0.75, 1)
+    tom.color_ramp.elements[1].color = (min(1, c[0] * 1.12), min(1, c[1] * 1.12), min(1, c[2] * 1.1), 1)
+    nt.links.new(tufos.outputs["Fac"], tom.inputs["Fac"])
+    nt.links.new(tom.outputs["Color"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 1.0
+    b.inputs["Sheen Weight"].default_value = 1.0
+    b.inputs["Sheen Roughness"].default_value = 0.3
+    b.inputs["Sheen Tint"].default_value = (1, 1, 1, 1)
+    fibras = _ruido(nt, 140, 16, 0.85)
+    _relevo(nt, b, fibras.outputs["Fac"], 0.6, 0.01)
     return m
 
 

@@ -9,6 +9,7 @@ import sys
 
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(__file__))
 import kit  # noqa: E402
@@ -56,7 +57,7 @@ o.scale = (0.5, 0.09, 0.65)
 bpy.ops.object.transform_apply(scale=True)
 kit.suavizar(o, 1, 0.03)
 o.rotation_euler = (0, 0, math.radians(14))
-o.data.materials.append(kit.madeira_pintada("#EF78A4", "porta_rosa", desgaste=0.06))
+o.data.materials.append(kit.madeira_pintada("#EF78A4", "porta_rosa", desgaste=0.11))
 amostras.append((o, "madeira pintada"))
 
 # 2. Feltro: almofadinha lavanda
@@ -139,24 +140,34 @@ amostras.append((o, "lâmpada de letreiro"))
 kit.luz_estudio()
 kit.mundo("#2A1F3D", 0.25)
 bpy.context.scene.view_settings.exposure = -0.2
-cam = kit.camera(local=(0, -8.6, 5.0), alvo=(0, 0.05, 0.55), lente=40, foco=9.6, abertura=11)
+cam = kit.camera(local=(0, -7.4, 7.2), alvo=(0, 0.15, 0.45), lente=40, foco=10.2, abertura=11)
 LARG, ALT = 1600, 1000
-kit.render(saida, LARG, ALT, 72)
+if not os.environ.get("SO_ROTULOS"):
+    kit.render(saida, LARG, ALT, 64)
+else:
+    bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = LARG, ALT
 
 # Rótulos: posição de cada amostra na imagem, calculada pela câmera
 try:
     from PIL import Image, ImageDraw, ImageFont
 
     cena = bpy.context.scene
+    bpy.context.view_layer.update()
     img = Image.open(saida).convert("RGB")
     d = ImageDraw.Draw(img)
     fonte = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 26)
     for obj, rotulo in amostras:
-        base = obj.matrix_world.translation.copy()
-        base.z = TOPO
-        base.y -= 0.62
+        # centro da caixa envolvente no mundo (a origem do objeto pode ter mudado no chanfro)
+        cantos = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+        base = sum(cantos, Vector()) / 8
+        fundo = base.y > 0
+        if fundo:  # fileira de trás: rótulo acima da peça
+            base.z = max(c.z for c in cantos) + 0.12
+        else:  # fileira da frente: rótulo na bancada, à frente da peça
+            base.z = TOPO
+            base.y -= 0.7
         co = world_to_camera_view(cena, cam, base)
-        px, py = co.x * LARG, (1 - co.y) * ALT
+        px, py = co.x * LARG, (1 - co.y) * ALT - (40 if fundo else 0)
         w = d.textlength(rotulo, font=fonte)
         d.rounded_rectangle((px - w / 2 - 12, py - 4, px + w / 2 + 12, py + 34), 16, fill=(30, 20, 45))
         d.text((px - w / 2, py), rotulo, font=fonte, fill=(255, 244, 223))
