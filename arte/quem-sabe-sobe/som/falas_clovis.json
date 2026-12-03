@@ -1,0 +1,33 @@
+{
+ "voz": "pm_santa",
+ "velocidade": 1.05,
+ "nota": "Falas fixas do Clóvis por gatilho. Nome de jogador não entra no áudio (vai na legenda). Sem travessão.",
+ "falas": [
+  ["abertura", "Boa noite, auditório! Está começando o Quem Sabe, Sobe!"],
+  ["abertura", "Luzes, câmera e conhecimento! Quem sabe, sobe!"],
+  ["portas", "Escolham uma porta. E guardem uma maldade para os amigos!"],
+  ["portas", "Três portas e uma surpresa. Quem tem coragem?"],
+  ["surpresa", "Surpresa! Nem eu sei o que tem atrás dessa cortina."],
+  ["pergunta", "Valendo!"],
+  ["pergunta", "Atenção, que essa é das boas!"],
+  ["todos_acertaram", "Todo mundo acertou! Assim o programa fica sem graça!"],
+  ["ninguem_acertou", "Ninguém acertou! Vou fingir que não vi."],
+  ["ninguem_acertou", "Zerou geral! Alguém aí estudou?"],
+  ["virada", "Virada! Temos um novo líder no auditório!"],
+  ["lider_disparou", "O líder está disparado. Alguém segura essa pessoa!"],
+  ["empate", "Empate na liderança! Ninguém pisca!"],
+  ["ataque_gosma", "Gosma na tela! Limpa, limpa, limpa!"],
+  ["ataque_gelo", "Congelou! Bate no gelo com vontade!"],
+  ["ataque_bombinhas", "Bombinhas! Tapa os ouvidos!"],
+  ["ataque_traca", "Traças! Estão comendo as letras!"],
+  ["ultimo_ganha_carta", "Quem está em último ganhou uma carta de presente. Use com carinho... ou não."],
+  ["dobro", "Última rodada! Agora cada pergunta vale o dobro!"],
+  ["desafio", "Desafio relâmpago! Coloquem tudo em ordem!"],
+  ["piramide_intro", "Chegou a hora da Pirâmide! Quem estava na frente sai na vantagem."],
+  ["piramide_sobe", "Sobe quem sabe!"],
+  ["piramide_rapido", "Esse foi rápido! Sobe dois degraus!"],
+  ["quase_topo", "Falta um degrau! O auditório segura a respiração!"],
+  ["vitoria", "Temos um campeão! Palmas, auditório!"],
+  ["despedida", "Obrigado, auditório! Até a próxima partida!"]
+ ]
+}

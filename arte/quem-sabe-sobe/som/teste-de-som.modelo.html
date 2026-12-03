@@ -41,6 +41,14 @@ p{margin:0 0 12px;max-width:68ch;color:var(--suave)}
 .mic .estado{font-size:14px;color:var(--suave);min-height:1.4em}
 .mic ul{margin:0;padding-left:18px;font-size:15px;color:var(--suave)}
 .nota{font-size:15px;color:var(--suave);border-top:1px solid rgba(255,244,223,.15);padding-top:14px;margin-top:22px}
+.falas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.fala{display:flex;gap:12px;align-items:center;text-align:left;background:var(--fundo2);color:var(--ink);border:2px solid rgba(255,244,223,.12);border-radius:14px;padding:10px 14px;min-height:56px;font:inherit;cursor:pointer}
+.fala:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+.fala.tocando{border-color:var(--am)}
+.fala i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--am);display:grid;place-items:center}
+.fala i::before{content:"";border-left:11px solid #1e1430;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.fala small{display:block;color:var(--suave);font-size:13px}
+@media(max-width:820px){.falas{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.mesa{grid-template-columns:repeat(2,minmax(0,1fr))}.trio{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.pad{min-height:118px}.pad b{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.pad{transition:none}}
@@ -61,7 +69,7 @@ p{margin:0 0 12px;max-width:68ch;color:var(--suave)}
     <span class="tag">A · pré-renderizada</span>
     <h3>Voz de IA gerada antes, em arquivo</h3>
     <p>Kokoro, modelo aberto de voz (licença Apache 2.0) rodando no meu ambiente, sem serviço pago. Três vozes em português do Brasil:</p>
-    <button data-som="kokoro_pm_santa">Voz masculina “Santa”</button>
+    <button data-som="kokoro_pm_santa">Voz masculina “Santa” (escolhida)</button>
     <button data-som="kokoro_pm_alex">Voz masculina “Alex”</button>
     <button data-som="kokoro_pf_dora">Voz feminina “Dora”</button>
     <button data-som="espeak" style="--c:var(--lv)">Comparar: espeak (robótico)</button>
@@ -84,6 +92,12 @@ p{margin:0 0 12px;max-width:68ch;color:var(--suave)}
   </div>
 </div>
 <p class="nota">Ouça as três vozes da opção A: se uma delas servir para o Clóvis, ela fala as frases fixas do programa e a legenda acompanha; a voz do aparelho (B) pode ler as perguntas onde existir, e o murmúrio (C) fica como reserva.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>As falas do Clóvis, na voz escolhida</h2>
+<p>26 falas fixas, cada uma ligada a um momento real da partida (virada, ataque, empate, quase no topo). O nome de quem fez a jogada aparece na legenda, não no áudio. Todas juntas somam 544 KB.</p>
+<div class="falas"><button class="fala" data-som="clovis-abertura-1"><i></i><span><small>Abertura · 3.4 s</small>Boa noite, auditório! Está começando o Quem Sabe, Sobe!</span></button><button class="fala" data-som="clovis-abertura-2"><i></i><span><small>Abertura · 2.8 s</small>Luzes, câmera e conhecimento! Quem sabe, sobe!</span></button><button class="fala" data-som="clovis-portas-1"><i></i><span><small>Portas · 3.4 s</small>Escolham uma porta. E guardem uma maldade para os amigos!</span></button><button class="fala" data-som="clovis-portas-2"><i></i><span><small>Portas · 3.0 s</small>Três portas e uma surpresa. Quem tem coragem?</span></button><button class="fala" data-som="clovis-surpresa-1"><i></i><span><small>Porta Surpresa · 3.1 s</small>Surpresa! Nem eu sei o que tem atrás dessa cortina.</span></button><button class="fala" data-som="clovis-pergunta-1"><i></i><span><small>Pergunta · 0.8 s</small>Valendo!</span></button><button class="fala" data-som="clovis-pergunta-2"><i></i><span><small>Pergunta · 1.9 s</small>Atenção, que essa é das boas!</span></button><button class="fala" data-som="clovis-todos_acertaram-1"><i></i><span><small>Todos acertaram · 3.2 s</small>Todo mundo acertou! Assim o programa fica sem graça!</span></button><button class="fala" data-som="clovis-ninguem_acertou-1"><i></i><span><small>Ninguém acertou · 2.3 s</small>Ninguém acertou! Vou fingir que não vi.</span></button><button class="fala" data-som="clovis-ninguem_acertou-2"><i></i><span><small>Ninguém acertou · 1.9 s</small>Zerou geral! Alguém aí estudou?</span></button><button class="fala" data-som="clovis-virada-1"><i></i><span><small>Virada · 2.4 s</small>Virada! Temos um novo líder no auditório!</span></button><button class="fala" data-som="clovis-lider_disparou-1"><i></i><span><small>Líder disparou · 3.1 s</small>O líder está disparado. Alguém segura essa pessoa!</span></button><button class="fala" data-som="clovis-empate-1"><i></i><span><small>Empate · 2.3 s</small>Empate na liderança! Ninguém pisca!</span></button><button class="fala" data-som="clovis-ataque_gosma-1"><i></i><span><small>Ataque: gosma · 2.1 s</small>Gosma na tela! Limpa, limpa, limpa!</span></button><button class="fala" data-som="clovis-ataque_gelo-1"><i></i><span><small>Ataque: gelo · 2.3 s</small>Congelou! Bate no gelo com vontade!</span></button><button class="fala" data-som="clovis-ataque_bombinhas-1"><i></i><span><small>Ataque: bombinhas · 1.8 s</small>Bombinhas! Tapa os ouvidos!</span></button><button class="fala" data-som="clovis-ataque_traca-1"><i></i><span><small>Ataque: traças · 2.0 s</small>Traças! Estão comendo as letras!</span></button><button class="fala" data-som="clovis-ultimo_ganha_carta-1"><i></i><span><small>Carta para o último · 4.4 s</small>Quem está em último ganhou uma carta de presente. Use com carinho... ou não.</span></button><button class="fala" data-som="clovis-dobro-1"><i></i><span><small>Rodada em dobro · 3.2 s</small>Última rodada! Agora cada pergunta vale o dobro!</span></button><button class="fala" data-som="clovis-desafio-1"><i></i><span><small>Desafio · 2.7 s</small>Desafio relâmpago! Coloquem tudo em ordem!</span></button><button class="fala" data-som="clovis-piramide_intro-1"><i></i><span><small>Entrada da Pirâmide · 3.9 s</small>Chegou a hora da Pirâmide! Quem estava na frente sai na vantagem.</span></button><button class="fala" data-som="clovis-piramide_sobe-1"><i></i><span><small>Pirâmide: subiu · 1.2 s</small>Sobe quem sabe!</span></button><button class="fala" data-som="clovis-piramide_rapido-1"><i></i><span><small>Pirâmide: o mais rápido · 2.2 s</small>Esse foi rápido! Sobe dois degraus!</span></button><button class="fala" data-som="clovis-quase_topo-1"><i></i><span><small>Quase no topo · 2.8 s</small>Falta um degrau! O auditório segura a respiração!</span></button><button class="fala" data-som="clovis-vitoria-1"><i></i><span><small>Vitória · 2.1 s</small>Temos um campeão! Palmas, auditório!</span></button><button class="fala" data-som="clovis-despedida-1"><i></i><span><small>Despedida · 2.8 s</small>Obrigado, auditório! Até a próxima partida!</span></button></div>
 </div></section>
 
 <script>

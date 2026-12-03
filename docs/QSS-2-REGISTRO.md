@@ -4,6 +4,18 @@ Diário das etapas: o que foi feito, como foi testado, decisões e pendências. 
 "Teste real" = rodou de verdade (Node, navegador automatizado ou wrangler local). "Simulação" =
 modelo com hipóteses declaradas, não gente jogando.
 
+## 3/12/2026 (noite, 5): voz do Clóvis decidida
+
+- **Decisão do dono: voz Kokoro `pm_santa`** (a primeira voz masculina) para o Clóvis.
+- `som/falas_clovis.json`: 26 falas fixas por gatilho (abertura, portas, surpresa, pergunta,
+  todos acertaram, ninguém acertou, virada, líder disparou, empate, os quatro ataques, carta para
+  o último, rodada em dobro, desafio, pirâmide, quase no topo, vitória, despedida). Nome de
+  jogador não entra no áudio; vai na legenda.
+- `som/gerar_falas.py` gera um MP3 por fala: 26 falas em 53 s de CPU, 544 KB no total (64 kbps).
+  A página de teste de som ganhou a seção com todas as falas.
+- Pendente: a boca do Clóvis em quatro formas (fechada, A, E, O) sincronizada pela duração de
+  cada fala; perguntas continuam na voz do aparelho (opção da sala) ou só na legenda.
+
 ## 3/12/2026 (noite, 4): identidade sonora, voz do Clóvis e demonstração do controle
 
 - **Identidade sonora** (`arte/quem-sabe-sobe/som/identidade.py`, numpy, sem gravação nem banco
