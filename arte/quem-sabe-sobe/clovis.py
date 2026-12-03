@@ -115,24 +115,24 @@ placa("peitilho", [(-0.26, 2.62), (0.26, 2.62), (0.0, 1.85)], CAMISA, 0.03, -0.5
 for lado in (-1, 1):
     placa(f"lapela_{lado}", [(lado * 0.27, 2.64), (lado * 0.5, 2.5), (lado * 0.12, 1.8), (lado * 0.02, 1.86)], kit.lantejoulas("#9E1450", "#C9A24D", f"lapela_{lado}", 110), 0.04, -0.61)
 # gravata-borboleta de feltro
-bolhas("gravata", [("ELLIPSOID", (-0.16, -0.66, 2.56), 0.16, (1.0, 0.45, 0.75)),
-                   ("ELLIPSOID", (0.16, -0.66, 2.56), 0.16, (1.0, 0.45, 0.75)),
-                   ("BALL", (0, -0.7, 2.56), 0.07, None)], GRAVATA, 0.02)
-# pescoço
-bolhas("pescoco", [("ELLIPSOID", (0, -0.05, 2.75), 0.24, (1.0, 1.0, 1.4))], PELE, 0.03)
+bolhas("gravata", [("ELLIPSOID", (-0.2, -0.64, 2.6), 0.24, (1.0, 0.45, 0.7)),
+                   ("ELLIPSOID", (0.2, -0.64, 2.6), 0.24, (1.0, 0.45, 0.7)),
+                   ("BALL", (0, -0.68, 2.6), 0.1, None)], GRAVATA, 0.02)
 
 # ---------------------------------------------------------------- cabeça
 CAB = Vector((0.0, -0.08, 3.5))
 cabeca = bolhas("cabeca", [
-    ("ELLIPSOID", tuple(CAB + Vector((0, 0, 0.12))), 0.62, (1.0, 0.9, 1.05)),     # crânio
-    ("ELLIPSOID", tuple(CAB + Vector((0, -0.12, -0.32))), 0.55, (1.25, 0.95, 0.7)),  # queixão de apresentador
+    ("ELLIPSOID", tuple(CAB + Vector((0, 0, 0.12))), 0.7, (1.0, 0.9, 1.05)),     # crânio
+    ("ELLIPSOID", tuple(CAB + Vector((0, -0.12, -0.32))), 0.62, (1.25, 0.95, 0.7)),  # queixão de apresentador
     ("BALL", tuple(CAB + Vector((-0.42, -0.25, -0.15))), 0.26, None),              # bochechas
     ("BALL", tuple(CAB + Vector((0.42, -0.25, -0.15))), 0.26, None),
+    # pescoço na mesma malha da cabeça (sem emenda), descendo até dentro da gola
+    ("ELLIPSOID", (0, -0.05, 2.8), 0.34, (0.85, 0.85, 1.9)),
 ], PELE, 0.03)
 # boca de boneco aberta: cavidade escura afundada no queixo, língua e dentes de cima
 bolhas("boca", [("ELLIPSOID", tuple(CAB + Vector((0.03, -0.55, -0.36))), 0.42, (1.15, 0.5, 0.55))], ESCURO, 0.02)
 bolhas("lingua", [("ELLIPSOID", tuple(CAB + Vector((0, -0.62, -0.42))), 0.18, (1.1, 0.6, 0.35))], kit.feltro("#E86A7E", "lingua"), 0.015)
-bpy.ops.mesh.primitive_cube_add(location=CAB + Vector((0.03, -0.72, -0.2)))
+bpy.ops.mesh.primitive_cube_add(location=CAB + Vector((0.03, -0.6, -0.29)))  # na borda de cima da boca
 dentes = bpy.context.object
 dentes.scale = (0.26, 0.04, 0.045)
 bpy.ops.object.transform_apply(scale=True)
@@ -183,17 +183,17 @@ for lado in (-1, 1):
     olho_pingue_pongue(CAB + Vector((lado * 0.24, -0.5, 0.3)), 0.17, 0.3 if lado < 0 else 0.36)
 # sobrancelhas de feltro grosso, uma erguida (cara de "e a resposta é...")
 for lado, ergue in ((-1, 0.0), (1, 0.08)):
-    tubo(f"sobrancelha_{lado}", [CAB + Vector((lado * 0.1, -0.62, 0.55)), CAB + Vector((lado * 0.25, -0.62, 0.62 + ergue)), CAB + Vector((lado * 0.42, -0.55, 0.55 + ergue * 0.5))],
+    tubo(f"sobrancelha_{lado}", [CAB + Vector((lado * 0.1, -0.64, 0.47)), CAB + Vector((lado * 0.25, -0.64, 0.54 + ergue)), CAB + Vector((lado * 0.42, -0.57, 0.47 + ergue * 0.5))],
          [0.04, 0.055, 0.035], kit.feltro("#2A1A14", "sobrancelha_c"))
 # orelhas
 for lado in (-1, 1):
-    bolhas(f"orelha_{lado}", [("ELLIPSOID", tuple(CAB + Vector((lado * 0.62, 0.0, 0.05))), 0.16, (0.45, 0.8, 1.0))], PELE, 0.02)
+    bolhas(f"orelha_{lado}", [("ELLIPSOID", tuple(CAB + Vector((lado * 0.56, 0.02, 0.0))), 0.26, (0.5, 0.75, 1.0))], PELE, 0.02)
 # topete de massinha: três ondas grandes de tubo, penteadas para trás e para a direita
 for k, (dx, dz, r) in enumerate(((-0.25, 0.0, 0.2), (0.0, 0.06, 0.24), (0.25, 0.0, 0.2))):
-    pts = [CAB + Vector((dx - 0.05, -0.45, 0.58 + dz)), CAB + Vector((dx + 0.1, -0.6, 0.92 + dz)),
-           CAB + Vector((dx + 0.3, -0.25, 1.02 + dz)), CAB + Vector((dx + 0.32, 0.25, 0.75 + dz))]
+    pts = [CAB + Vector((dx - 0.05, -0.38, 0.45 + dz)), CAB + Vector((dx + 0.08, -0.5, 0.78 + dz)),
+           CAB + Vector((dx + 0.25, -0.2, 0.88 + dz)), CAB + Vector((dx + 0.3, 0.25, 0.62 + dz))]
     tubo(f"topete_{k}", pts, [r * 0.7, r, r * 0.9, r * 0.5], TOPETE, 8)
-bolhas("cabelo_tras", [("ELLIPSOID", tuple(CAB + Vector((0, 0.15, 0.45))), 0.6, (1.0, 0.9, 0.6))], TOPETE, 0.03)
+bolhas("cabelo_tras", [("ELLIPSOID", tuple(CAB + Vector((0, 0.08, 0.42))), 0.74, (1.0, 0.95, 0.62))], TOPETE, 0.03)
 
 # ---------------------------------------------------------------- braços e mãos
 MAO_PELE = PELE

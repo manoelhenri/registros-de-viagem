@@ -17,6 +17,14 @@ modelo com hipóteses declaradas, não gente jogando.
   pintada, com paletó de lantejoulas (material novo `kit.lantejoulas`), cabeça de feltro com
   queixão, nariz de bola, olhos de pingue-pongue com pálpebra, topete de massinha com brilho,
   gravata-borboleta, microfone de plástico e um canhão de luz por trás.
+- Renders enviados (800x1000, 72 amostras): Pastelzinho B apresentando, vitória e close
+  (~3,5 min cada) e Clóvis v1 (~3 min). Foram três rodadas no Clóvis: a primeira em alta saiu com
+  cabeça solta do pescoço, topete flutuando e dentes na frente do rosto (o teste em baixa
+  resolução escondia isso). Regra nova: revisar em 480x600 antes de cada render final.
+- Autocrítica: no close, o feltro ainda parece liso, os pontos da costura parecem tijolinhos e as
+  sobrancelhas parecem tubo de borracha; no Clóvis, pescoço comprido e fino demais, cabeça pequena
+  para um "bonecão", lantejoulas lendo como purpurina (pequenas demais) e a faixa dourada solta do
+  púlpito.
 
 ## 3/12/2026 (noite): três propostas do Pastelzinho e benchmark
 
