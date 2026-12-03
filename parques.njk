@@ -62,7 +62,7 @@ eleventyComputed:
         <span class="place-state">{{ parque.local }}</span>
         {% if parque.anos.length %}
         <div class="year-chips">
-          {% for ano in parque.anos %}<span class="year-chip">{{ ano }}</span>{% endfor %}
+          {% for ano in parque.anos | anosOrdenados %}<span class="year-chip">{{ ano }}</span>{% endfor %}
         </div>
         {% endif %}
         <p>{{ parque.resumo }}</p>

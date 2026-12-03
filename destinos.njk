@@ -61,7 +61,7 @@ eleventyComputed:
         <h3><a href="{{ '/destinos/' | url }}{{ slug }}/">{{ cidade.nome }}</a></h3>
         <span class="place-state">{{ cidade.estado }}</span>
         <div class="year-chips">
-          {% for ano in cidade.anos %}<span class="year-chip">{{ ano }}</span>{% endfor %}
+          {% for ano in cidade.anos | anosOrdenados %}<span class="year-chip">{{ ano }}</span>{% endfor %}
         </div>
         <p>{{ cidade.resumo }}</p>
         <a class="related-link" href="{{ '/destinos/' | url }}{{ slug }}/">Ver página do destino →</a>
