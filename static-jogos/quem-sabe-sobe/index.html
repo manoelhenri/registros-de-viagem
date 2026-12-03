@@ -28,5 +28,12 @@
 <div id="raiz"></div>
 <noscript><p style="padding:24px;font:700 20px system-ui">O Quem Sabe, Sobe! precisa de JavaScript ligado.</p></noscript>
 <script type="module" src="app.js"></script>
+<script>
+  // Navegador antigo demais (TVs de 2018 ou antes): avisa em vez de deixar a tela vazia.
+  setTimeout(function () {
+    if (window.__qssOk) return;
+    document.getElementById("raiz").innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#1B1F5C;color:#fff;font:700 28px/1.3 system-ui,sans-serif;text-align:center"><p>Este navegador é antigo demais para o Quem Sabe, Sobe!<br><br>Abra o jogo num computador, tablet ou celular e espelhe na TV (Chromecast, AirPlay ou cabo HDMI).</p></div>';
+  }, 12000);
+</script>
 </body>
 </html>

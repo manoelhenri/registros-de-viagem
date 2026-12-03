@@ -32,13 +32,17 @@ export const CARTA_INFO = {
 };
 
 export const TEMPO = {
-  intro: 7000,
+  /** Abertura com o Clóvis explicando o jogo em três falas. */
+  intro: 13000,
   portas: 15000,
-  leitura: 4000,
+  /** Leitura mínima; perguntas longas ganham mais tempo (ver tempoLeitura). */
+  leitura: 3000,
   /** Espera extra máxima pelos "recebi" dos celulares antes de abrir a resposta. */
   folgaRecebi: 2000,
   resposta: 15000,
-  revelacao: 5500,
+  /** Tempo de resposta com a opção "tempo estendido" ligada. */
+  respostaLonga: 25000,
+  revelacao: 4500,
   placar: 5000,
   desafio: 35000,
   desafioRev: 7000,
@@ -57,14 +61,22 @@ export const MAX_JOGADORES = 6;
 export const MAX_CARTAS = 3;
 export const MAX_SABOTAGENS_POR_ALVO = 2;
 
+/** Tempo de leitura conforme o tamanho da pergunta: de 3 a 6,5 segundos. */
+export function tempoLeitura(texto) {
+  return Math.max(TEMPO.leitura, Math.min(6500, 2500 + String(texto).length * 35));
+}
+
+/** Opções que o anfitrião (ou a TV) liga e desliga no lobby. */
+export const OPCOES_PADRAO = { tempoLongo: false, sabotagens: true, voz: false };
+
 export function rodadaDa(perguntaN) {
   return Math.min(3, Math.ceil(perguntaN / PERGUNTAS_POR_RODADA));
 }
 
-/** 500 por acertar + até 500 pela rapidez. Rodada 3 vale o dobro. */
-export function pontosResposta(acertou, ms, dobro) {
+/** 500 por acertar + até 500 pela rapidez. Rodada 3 vale o dobro. total = tempo da pergunta. */
+export function pontosResposta(acertou, ms, dobro, total = TEMPO.resposta) {
   if (!acertou) return 0;
-  const restante = Math.max(0, TEMPO.resposta - ms) / TEMPO.resposta;
+  const restante = Math.max(0, total - ms) / total;
   const base = 500 + Math.round((500 * restante) / 10) * 10;
   return dobro ? base * 2 : base;
 }
@@ -74,10 +86,19 @@ export function pontosDesafio(acertos) {
   return acertos * 250 + (acertos === 4 ? 500 : 0);
 }
 
-/** Quem está na frente começa a pirâmide alguns degraus acima. */
+/** Quem está na frente começa a pirâmide até 2 degraus acima. */
 export function degrauInicial(pontos, maiorPontuacao) {
   if (maiorPontuacao <= 0) return 0;
-  return Math.round((3 * pontos) / maiorPontuacao);
+  return Math.round((2 * pontos) / maiorPontuacao);
+}
+
+/**
+ * Degraus ganhos na pergunta relâmpago: acertou sobe 1; o mais rápido sobe 1 a mais,
+ * mas só quando houve disputa (2 ou mais acertos).
+ */
+export function subidaPiramide(posicaoEntreCertos, totalCertos) {
+  if (posicaoEntreCertos < 0) return 0;
+  return 1 + (posicaoEntreCertos === 0 && totalCertos >= 2 ? 1 : 0);
 }
 
 export function embaralhar(lista, aleatorio = Math.random) {
@@ -101,6 +122,12 @@ export function ranking(jogadores) {
 /** Falas do apresentador, Clóvis Holofote. */
 export const FALAS = {
   intro: ["Boa noite, auditório! Quem sabe, sobe!", "Luzes, câmera e conhecimento! Vamos começar!"],
+  /** Explicação da abertura, uma fala a cada 4 segundos. */
+  tutorial: [
+    "Antes de cada pergunta, votem numa porta: é o assunto da vez.",
+    "Ganhou carta? Jogue nos amigos: gosma, gelo, bombinhas e traças atrapalham a resposta.",
+    "Acertou rápido, ganha mais. No fim, a Pirâmide: quem chegar ao topo vence!",
+  ],
   portas: [
     "Escolham uma porta! E guardem uma maldade pros amigos...",
     "Três portas e uma surpresa. Votem rápido!",

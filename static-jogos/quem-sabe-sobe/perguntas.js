@@ -1,141 +1,95 @@
-// Perguntas do Quem Sabe, Sobe! A primeira opção de cada pergunta é a certa; o servidor
-// das salas (salas/src/palco.js) embaralha antes de mandar para os celulares.
+// Perguntas do Quem Sabe, Sobe!
+// As portas usam os 31 temas do Valendo! (static-jogos/valendo/perguntas.js, revisados um a um)
+// mais as perguntas próprias deste jogo (EXTRAS). Em toda pergunta a PRIMEIRA opção é a certa;
+// o servidor das salas (salas/src/palco.js) embaralha antes de mandar para os celulares.
 // Ao incluir pergunta: confira o fato, 4 opções diferentes, a certa em primeiro.
+import { TEMAS, PERGUNTAS as DO_VALENDO } from "../valendo/perguntas.js";
 
-export const CATEGORIAS = {
-  brasil: {
-    nome: "Brasilzão",
-    icone: "🇧🇷",
-    relacionadas: ["geografia", "historia", "comida"],
-    perguntas: [
-      ["Em que ano Brasília foi inaugurada?", ["1960", "1954", "1964", "1950"]],
-      ["Quantos estados tem o Brasil, sem contar o Distrito Federal?", ["26", "27", "25", "24"]],
-      ["Qual é o maior estado brasileiro em área?", ["Amazonas", "Pará", "Mato Grosso", "Minas Gerais"]],
-      ["Quem proclamou a Independência do Brasil, em 1822?", ["Dom Pedro I", "Dom Pedro II", "Tiradentes", "Deodoro da Fonseca"]],
-      ["Qual cidade é chamada de \"Terra da Garoa\"?", ["São Paulo", "Curitiba", "Porto Alegre", "Florianópolis"]],
-      ["Qual é o estado mais populoso do Brasil?", ["São Paulo", "Minas Gerais", "Rio de Janeiro", "Bahia"]],
-    ],
-  },
-  geografia: {
-    nome: "Pelo Mapa",
-    icone: "🗺️",
-    relacionadas: ["brasil", "animais", "ciencia"],
-    perguntas: [
-      ["Qual é o ponto mais alto do Brasil?", ["Pico da Neblina", "Pico da Bandeira", "Monte Roraima", "Pico das Agulhas Negras"]],
-      ["Bonito, famosa pelo ecoturismo, fica em qual estado?", ["Mato Grosso do Sul", "Goiás", "Mato Grosso", "Tocantins"]],
-      ["Fernando de Noronha pertence a qual estado?", ["Pernambuco", "Rio Grande do Norte", "Paraíba", "Ceará"]],
-      ["Qual é o maior bioma do Brasil?", ["Amazônia", "Cerrado", "Mata Atlântica", "Caatinga"]],
-      ["Qual é o maior rio do Brasil em volume de água?", ["Amazonas", "São Francisco", "Paraná", "Tocantins"]],
-      ["Em que estado ficam os Lençóis Maranhenses?", ["Maranhão", "Piauí", "Ceará", "Bahia"]],
-    ],
-  },
-  musica: {
-    nome: "Solta o Som",
-    icone: "🎤",
-    relacionadas: ["anos90", "tv", "brasil"],
-    perguntas: [
-      ["Quem compôs \"Garota de Ipanema\" com Vinicius de Moraes?", ["Tom Jobim", "Chico Buarque", "João Gilberto", "Toquinho"]],
-      ["Qual dupla gravou \"Evidências\" em 1990?", ["Chitãozinho & Xororó", "Zezé Di Camargo & Luciano", "Leandro & Leonardo", "João Paulo & Daniel"]],
-      ["Luiz Gonzaga ficou conhecido como o Rei do quê?", ["Baião", "Xote", "Samba", "Frevo"]],
-      ["Qual banda gravou \"Pelados em Santos\"?", ["Mamonas Assassinas", "Raimundos", "Skank", "Os Paralamas do Sucesso"]],
-      ["De que país veio o reggae?", ["Jamaica", "Cuba", "Estados Unidos", "Brasil"]],
-      ["O axé music nasceu em qual cidade?", ["Salvador", "Recife", "Fortaleza", "Rio de Janeiro"]],
-    ],
-  },
-  futebol: {
-    nome: "Bola na Rede",
-    icone: "⚽",
-    relacionadas: ["anos90", "historia", "geografia"],
-    perguntas: [
-      ["Quantas Copas do Mundo a seleção brasileira já venceu?", ["5", "4", "6", "3"]],
-      ["Em que ano o Brasil ganhou sua primeira Copa do Mundo?", ["1958", "1962", "1950", "1970"]],
-      ["A Copa de 2002 foi disputada na Coreia do Sul e em qual outro país?", ["Japão", "China", "Tailândia", "Austrália"]],
-      ["Qual jogador ficou conhecido como \"Rei do Futebol\"?", ["Pelé", "Garrincha", "Zico", "Ronaldo"]],
-      ["Quantos jogadores cada time tem em campo numa partida de futebol?", ["11", "10", "12", "9"]],
-      ["Qual seleção venceu o Brasil por 7 a 1 na Copa de 2014?", ["Alemanha", "Holanda", "Argentina", "Espanha"]],
-    ],
-  },
-  ciencia: {
-    nome: "Cabeça de Cientista",
-    icone: "🧪",
-    relacionadas: ["animais", "geografia", "comida"],
-    perguntas: [
-      ["Qual planeta é conhecido como planeta vermelho?", ["Marte", "Júpiter", "Vênus", "Mercúrio"]],
-      ["Quantos ossos tem o corpo humano adulto?", ["206", "186", "226", "212"]],
-      ["Qual gás as plantas absorvem na fotossíntese?", ["Gás carbônico", "Oxigênio", "Nitrogênio", "Hélio"]],
-      ["Qual é o símbolo químico do ouro?", ["Au", "Ag", "Or", "Go"]],
-      ["Qual é o maior planeta do Sistema Solar?", ["Júpiter", "Saturno", "Netuno", "Terra"]],
-      ["A que temperatura a água ferve ao nível do mar?", ["100 °C", "90 °C", "120 °C", "80 °C"]],
-    ],
-  },
-  comida: {
-    nome: "Panela no Fogo",
-    icone: "🍲",
-    relacionadas: ["brasil", "geografia", "tv"],
-    perguntas: [
-      ["O acarajé é um prato típico de qual estado?", ["Bahia", "Pernambuco", "Maranhão", "Sergipe"]],
-      ["O pão de queijo é típico de qual estado?", ["Minas Gerais", "Goiás", "São Paulo", "Paraná"]],
-      ["O tacacá é um prato típico de qual região?", ["Norte", "Nordeste", "Sul", "Centro-Oeste"]],
-      ["O brigadeiro ganhou esse nome em homenagem a quem?", ["Eduardo Gomes", "Duque de Caxias", "Santos Dumont", "Getúlio Vargas"]],
-      ["Qual é o ingrediente principal do guacamole?", ["Abacate", "Tomate", "Pepino", "Pimentão"]],
-      ["A feijoada tradicional é feita com qual feijão?", ["Preto", "Carioca", "Branco", "Fradinho"]],
-    ],
-  },
-  tv: {
-    nome: "Plim Plim",
-    icone: "📺",
-    relacionadas: ["musica", "anos90", "comida"],
-    perguntas: [
-      ["Quem apresentou o \"Domingão\" de 1989 a 2021?", ["Faustão", "Gugu", "Luciano Huck", "Silvio Santos"]],
-      ["Como se chamava a vilã de Adriana Esteves em \"Avenida Brasil\"?", ["Carminha", "Nazaré", "Odete Roitman", "Flora"]],
-      ["Em \"O Clone\", quem interpretou a personagem Jade?", ["Giovanna Antonelli", "Deborah Secco", "Juliana Paes", "Letícia Sabatella"]],
-      ["O quadro \"Porta da Esperança\" era de qual programa?", ["Programa Silvio Santos", "Domingão do Faustão", "Caldeirão do Huck", "Domingo Legal"]],
-      ["Qual apresentadora ficou conhecida como \"Rainha dos Baixinhos\"?", ["Xuxa", "Angélica", "Eliana", "Mara Maravilha"]],
-      ["No seriado \"Chaves\", qual personagem vivia dentro de um barril?", ["Chaves", "Kiko", "Seu Madruga", "Chiquinha"]],
-    ],
-  },
-  anos90: {
-    nome: "Túnel do Tempo",
-    icone: "📼",
-    relacionadas: ["musica", "futebol", "tv"],
-    perguntas: [
-      ["Em que ano o Real entrou em circulação?", ["1994", "1990", "1996", "1992"]],
-      ["Qual bichinho virtual japonês virou febre no fim dos anos 90?", ["Tamagotchi", "Furby", "Pokémon", "Game Boy"]],
-      ["Em que país o Brasil conquistou o tetra, em 1994?", ["Estados Unidos", "França", "Itália", "México"]],
-      ["Qual série infantil da TV Cultura, de 1994, se passava num castelo?", ["Castelo Rá-Tim-Bum", "Mundo da Lua", "TV Colosso", "Glub Glub"]],
-      ["Qual console a Sony lançou em 1994?", ["PlayStation", "Mega Drive", "Super Nintendo", "Nintendo 64"]],
-      ["Em que ano morreu o piloto Ayrton Senna?", ["1994", "1992", "1996", "1990"]],
-    ],
-  },
-  animais: {
-    nome: "Bicharada",
-    icone: "🦜",
-    relacionadas: ["ciencia", "geografia", "comida"],
-    perguntas: [
-      ["Qual é o maior mamífero do mundo?", ["Baleia-azul", "Elefante-africano", "Girafa", "Tubarão-baleia"]],
-      ["Quantas patas tem uma aranha?", ["8", "6", "10", "12"]],
-      ["O tuiuiú, símbolo do Pantanal, é um...", ["Pássaro", "Peixe", "Réptil", "Macaco"]],
-      ["Qual é o animal terrestre mais rápido?", ["Guepardo", "Leão", "Cavalo", "Avestruz"]],
-      ["O mico-leão-dourado vive em qual bioma?", ["Mata Atlântica", "Caatinga", "Pampa", "Pantanal"]],
-      ["Qual destes animais é um mamífero?", ["Golfinho", "Tubarão", "Pinguim", "Jacaré"]],
-    ],
-  },
-  historia: {
-    nome: "Era uma Vez",
-    icone: "📜",
-    relacionadas: ["brasil", "futebol", "anos90"],
-    perguntas: [
-      ["Em que ano a frota de Pedro Álvares Cabral chegou ao Brasil?", ["1500", "1492", "1530", "1498"]],
-      ["Qual princesa assinou a Lei Áurea?", ["Isabel", "Leopoldina", "Maria", "Teresa Cristina"]],
-      ["Em que ano foi assinada a Lei Áurea?", ["1888", "1822", "1889", "1871"]],
-      ["Quem foi o primeiro presidente do Brasil?", ["Deodoro da Fonseca", "Floriano Peixoto", "Getúlio Vargas", "Prudente de Morais"]],
-      ["Em que ano o ser humano pisou na Lua pela primeira vez?", ["1969", "1965", "1972", "1961"]],
-      ["Qual foi a primeira capital do Brasil?", ["Salvador", "Rio de Janeiro", "São Paulo", "Recife"]],
-    ],
-  },
+/** Perguntas feitas para este jogo, somadas ao tema de mesmo nome do Valendo!. */
+const EXTRAS = {
+  geografia: [
+    ["Quantos estados tem o Brasil, sem contar o Distrito Federal?", ["26", "27", "25", "24"]],
+    ["Qual é o maior estado brasileiro em área?", ["Amazonas", "Pará", "Mato Grosso", "Minas Gerais"]],
+    ["Qual cidade é chamada de \"Terra da Garoa\"?", ["São Paulo", "Curitiba", "Porto Alegre", "Florianópolis"]],
+    ["Qual é o estado mais populoso do Brasil?", ["São Paulo", "Minas Gerais", "Rio de Janeiro", "Bahia"]],
+    ["Qual é o ponto mais alto do Brasil?", ["Pico da Neblina", "Pico da Bandeira", "Monte Roraima", "Pico das Agulhas Negras"]],
+    ["Bonito, famosa pelo ecoturismo, fica em qual estado?", ["Mato Grosso do Sul", "Goiás", "Mato Grosso", "Tocantins"]],
+    ["Fernando de Noronha pertence a qual estado?", ["Pernambuco", "Rio Grande do Norte", "Paraíba", "Ceará"]],
+    ["Qual é o maior rio do Brasil em volume de água?", ["Amazonas", "São Francisco", "Paraná", "Tocantins"]],
+    ["Em que estado ficam os Lençóis Maranhenses?", ["Maranhão", "Piauí", "Ceará", "Bahia"]],
+  ],
+  musicabr: [
+    ["Qual banda gravou \"Pelados em Santos\"?", ["Mamonas Assassinas", "Raimundos", "Skank", "Os Paralamas do Sucesso"]],
+    ["De que país veio o reggae?", ["Jamaica", "Cuba", "Estados Unidos", "Brasil"]],
+    ["O axé music nasceu em qual cidade?", ["Salvador", "Recife", "Fortaleza", "Rio de Janeiro"]],
+  ],
+  esporte: [
+    ["A Copa de 2002 foi disputada na Coreia do Sul e em qual outro país?", ["Japão", "China", "Tailândia", "Austrália"]],
+    ["Qual jogador ficou conhecido como \"Rei do Futebol\"?", ["Pelé", "Garrincha", "Zico", "Ronaldo"]],
+    ["Quantos jogadores cada time tem em campo numa partida de futebol?", ["11", "10", "12", "9"]],
+    ["Qual seleção venceu o Brasil por 7 a 1 na Copa de 2014?", ["Alemanha", "Holanda", "Argentina", "Espanha"]],
+  ],
+  ciencia: [
+    ["Qual gás as plantas absorvem na fotossíntese?", ["Gás carbônico", "Oxigênio", "Nitrogênio", "Hélio"]],
+    ["Qual é o símbolo químico do ouro?", ["Au", "Ag", "Or", "Go"]],
+    ["A que temperatura a água ferve ao nível do mar?", ["100 °C", "90 °C", "120 °C", "80 °C"]],
+  ],
+  comidas: [
+    ["O acarajé é um prato típico de qual estado?", ["Bahia", "Pernambuco", "Maranhão", "Sergipe"]],
+    ["O pão de queijo é típico de qual estado?", ["Minas Gerais", "Goiás", "São Paulo", "Paraná"]],
+    ["O tacacá é um prato típico de qual região?", ["Norte", "Nordeste", "Sul", "Centro-Oeste"]],
+    ["O brigadeiro ganhou esse nome em homenagem a quem?", ["Eduardo Gomes", "Duque de Caxias", "Santos Dumont", "Getúlio Vargas"]],
+    ["Qual é o ingrediente principal do guacamole?", ["Abacate", "Tomate", "Pepino", "Pimentão"]],
+  ],
+  tv: [
+    ["Quem apresentou o \"Domingão\" de 1989 a 2021?", ["Faustão", "Gugu", "Luciano Huck", "Silvio Santos"]],
+    ["O quadro \"Porta da Esperança\" era de qual programa?", ["Programa Silvio Santos", "Domingão do Faustão", "Caldeirão do Huck", "Domingo Legal"]],
+    ["Qual apresentadora ficou conhecida como \"Rainha dos Baixinhos\"?", ["Xuxa", "Angélica", "Eliana", "Mara Maravilha"]],
+    ["No seriado \"Chaves\", qual personagem vivia dentro de um barril?", ["Chaves", "Kiko", "Seu Madruga", "Chiquinha"]],
+  ],
+  anos90: [
+    ["Em que ano o Real entrou em circulação?", ["1994", "1990", "1996", "1992"]],
+    ["Em que país o Brasil conquistou o tetra, em 1994?", ["Estados Unidos", "França", "Itália", "México"]],
+    ["Qual série infantil da TV Cultura, de 1994, se passava num castelo?", ["Castelo Rá-Tim-Bum", "Mundo da Lua", "TV Colosso", "Glub Glub"]],
+    ["Em que ano morreu o piloto Ayrton Senna?", ["1994", "1992", "1996", "1990"]],
+  ],
+  animais: [
+    ["Qual é o maior mamífero do mundo?", ["Baleia-azul", "Elefante-africano", "Girafa", "Tubarão-baleia"]],
+    ["Quantas patas tem uma aranha?", ["8", "6", "10", "12"]],
+    ["Qual é o animal terrestre mais rápido?", ["Guepardo", "Leão", "Cavalo", "Avestruz"]],
+    ["O mico-leão-dourado vive em qual bioma?", ["Mata Atlântica", "Caatinga", "Pampa", "Pantanal"]],
+    ["Qual destes animais é um mamífero?", ["Golfinho", "Tubarão", "Pinguim", "Jacaré"]],
+  ],
+  brasil: [
+    ["Em que ano a frota de Pedro Álvares Cabral chegou ao Brasil?", ["1500", "1492", "1530", "1498"]],
+    ["Qual princesa assinou a Lei Áurea?", ["Isabel", "Leopoldina", "Maria", "Teresa Cristina"]],
+    ["Em que ano foi assinada a Lei Áurea?", ["1888", "1822", "1889", "1871"]],
+    ["Quem foi o primeiro presidente do Brasil?", ["Deodoro da Fonseca", "Floriano Peixoto", "Getúlio Vargas", "Prudente de Morais"]],
+    ["Qual foi a primeira capital do Brasil?", ["Salvador", "Rio de Janeiro", "São Paulo", "Recife"]],
+  ],
 };
 
-export const PRIMEIRAS_PORTAS = ["brasil", "musica", "futebol", "animais"];
+/** Famílias de temas: as portas puxam dois temas da mesma família do anterior e um de outra. */
+export const FAMILIAS = [
+  ["geografia", "ciencia", "espaco", "corpo", "animais", "portugues", "matematica", "brasil", "mitologia"],
+  ["tv", "novelas", "chaves", "series", "filmes", "disney", "terror", "musica", "musicabr", "pop", "anos90"],
+  ["esporte", "copa", "games", "tech"],
+  ["sp", "japao", "orlando", "aviacao", "comidas", "festas", "lendas"],
+];
+
+const normal = (s) => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+
+export const CATEGORIAS = {};
+for (const k of Object.keys(TEMAS)) {
+  const vistas = new Set();
+  const perguntas = [...(DO_VALENDO[k] || []), ...(EXTRAS[k] || [])].filter(([t]) => {
+    const n = normal(t);
+    if (vistas.has(n)) return false;
+    vistas.add(n);
+    return true;
+  });
+  CATEGORIAS[k] = { nome: TEMAS[k].n, icone: TEMAS[k].e, familia: FAMILIAS.findIndex((f) => f.includes(k)), perguntas };
+}
 
 export const DESAFIOS = [
   {

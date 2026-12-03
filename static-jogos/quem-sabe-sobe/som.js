@@ -6,7 +6,7 @@ let mudo = false;
 
 export function liberarSom() {
   try {
-    ctx ??= new AudioContext();
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === "suspended") void ctx.resume();
   } catch { /* sem áudio */ }
 }

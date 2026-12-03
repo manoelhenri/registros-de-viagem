@@ -1,13 +1,15 @@
-// Peças usadas pela TV e pelo celular: conexão com a sala, texto seguro, relógio, confete.
+// Peças usadas pela TV e pelo celular: conexão com a sala, texto seguro, relógio, confete,
+// tela acesa. Escrito sem "?." e "??" para rodar no navegador das TVs Samsung desde 2019
+// (Chromium 63 a 76); não use esses atalhos nos arquivos deste jogo.
 
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 /** Servidor das salas. Em localhost, usa o wrangler dev (ou ?servidor=). */
 export const SERVIDOR = LOCAL
-  ? new URLSearchParams(location.search).get("servidor") || `ws://${location.hostname}:8787`
+  ? new URLSearchParams(location.search).get("servidor") || "ws://" + location.hostname + ":8787"
   : "wss://salas.manoelhenrique.com";
 
 /** Escapa texto que vem de jogadores antes de entrar no HTML. */
-export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+export const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /** Troca o HTML de um elemento só quando mudou (assim as animações não recomeçam à toa). */
 export function por(el, html) {
@@ -43,7 +45,8 @@ export function idDoAparelho() {
  * diferença de relógio com o servidor para os cronômetros.
  * aoRecusar(motivo): "inexistente" | "ocupada" | "chave" | "dados".
  */
-export function conectar({ codigo, papel, chave, id, criar, aoEstado, aoErro, aoRecusar, aoMudarConexao }) {
+export function conectar({ codigo, papel, chave, id, criar, semTV, aoEstado, aoErro, aoRecusar, aoMudarConexao }) {
+  const avisar = (ok) => { if (aoMudarConexao) aoMudarConexao(ok); };
   let ws = null;
   let vivo = true;
   let tentativas = 0;
@@ -57,11 +60,12 @@ export function conectar({ codigo, papel, chave, id, criar, aoEstado, aoErro, ao
     if (chave) q.set("chave", chave);
     if (id) q.set("id", id);
     if (criar) q.set("criar", "1");
+    if (criar && semTV) q.set("semtv", "1");
     try { ws = new WebSocket(`${SERVIDOR}/palco/${codigo}?${q}`); } catch { return depois(); }
     let recusada = false;
     ws.onopen = () => {
       tentativas = 0;
-      aoMudarConexao?.(true);
+      avisar(true);
       clearInterval(ping);
       ping = setInterval(() => ws.readyState === 1 && ws.send(JSON.stringify({ t: "ping" })), 20000);
     };
@@ -78,13 +82,13 @@ export function conectar({ codigo, papel, chave, id, criar, aoEstado, aoErro, ao
         }
         aoEstado(m.estado, m.voce);
       } else if (m.t === "erro") {
-        if (m.codigo) { recusada = true; vivo = false; aoRecusar?.(m.codigo); }
-        else aoErro?.(m.msg);
+        if (m.codigo) { recusada = true; vivo = false; if (aoRecusar) aoRecusar(m.codigo); }
+        else if (aoErro) aoErro(m.msg);
       }
     };
     ws.onclose = () => {
       clearInterval(ping);
-      aoMudarConexao?.(false);
+      avisar(false);
       if (vivo && !recusada) depois();
     };
   };
@@ -162,7 +166,7 @@ export function atualizarRelogios(raiz, restante) {
 /** Número que sobe contando até o valor novo. */
 export function contar(el, valor, duracao = 1000) {
   if (!el) return;
-  const de = el._v ?? valor;
+  const de = el._v == null ? valor : el._v;
   el._v = valor;
   cancelAnimationFrame(el._raf);
   if (de === valor) { el.textContent = milhar(valor); return; }
@@ -207,4 +211,55 @@ export function confete(cv, quantidade = 160) {
   };
   passo();
   return () => cancelAnimationFrame(raf);
+}
+
+/** Mantém a tela acesa enquanto a página está aberta (o celular e a TV não apagam no meio). */
+export function manterTelaAcesa() {
+  if (!("wakeLock" in navigator)) return;
+  let trava = null;
+  const pedir = () => {
+    if (document.visibilityState !== "visible" || trava) return;
+    navigator.wakeLock.request("screen").then((t) => {
+      trava = t;
+      t.addEventListener("release", () => { trava = null; });
+    }).catch(() => { /* negado ou sem suporte: segue normal */ });
+  };
+  document.addEventListener("visibilitychange", pedir);
+  document.addEventListener("click", pedir, { once: true });
+  pedir();
+}
+
+/** Janela de confirmação dentro da página (o navegador de alguns apps bloqueia confirm()). */
+export function confirmar(raiz, { titulo, texto, sim, nao = "Cancelar" }) {
+  return new Promise((ok) => {
+    const fundo = document.createElement("div");
+    fundo.className = "dialogo-fundo";
+    fundo.innerHTML = '<div class="dialogo" role="dialog" aria-modal="true"><h2></h2><p></p><div class="dialogo-botoes"><button class="dialogo-nao"></button><button class="dialogo-sim"></button></div></div>';
+    fundo.querySelector("h2").textContent = titulo;
+    fundo.querySelector("p").textContent = texto || "";
+    fundo.querySelector(".dialogo-sim").textContent = sim;
+    fundo.querySelector(".dialogo-nao").textContent = nao;
+    const fim = (v) => { fundo.remove(); ok(v); };
+    fundo.querySelector(".dialogo-sim").onclick = () => fim(true);
+    fundo.querySelector(".dialogo-nao").onclick = () => fim(false);
+    fundo.addEventListener("click", (ev) => { if (ev.target === fundo) fim(false); });
+    raiz.appendChild(fundo);
+    fundo.querySelector(".dialogo-nao").focus();
+  });
+}
+
+/** Desenha um QR code (SVG) dentro do elemento. */
+export function desenharQR(qrcode, alvo, url) {
+  if (!alvo || alvo.dataset.url === url) return;
+  alvo.dataset.url = url;
+  const q = qrcode(0, "M");
+  q.addData(url);
+  q.make();
+  alvo.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+}
+
+/** O jogador está pronto? Robôs ficam prontos no tempo de resposta deles. */
+export function estaPronto(j, e, agora) {
+  if (j.pronto) return true;
+  return j.prontoEm != null && agora - e.aberturaEm >= j.prontoEm;
 }
