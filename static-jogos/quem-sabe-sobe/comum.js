@@ -3,10 +3,17 @@
 // (Chromium 63 a 76); não use esses atalhos nos arquivos deste jogo.
 
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-/** Servidor das salas. Em localhost, usa o wrangler dev (ou ?servidor=). */
+const PEDIDO = new URLSearchParams(location.search).get("servidor") || "";
+/**
+ * Servidor das salas. Em localhost, usa o wrangler dev (ou ?servidor=). Numa prévia do
+ * Cloudflare Pages (*.pages.dev), aceita ?servidor= só para um Worker *.workers.dev: é assim
+ * que a homologação liga a prévia da branch ao servidor de homologação, sem tocar a produção.
+ */
 export const SERVIDOR = LOCAL
-  ? new URLSearchParams(location.search).get("servidor") || "ws://" + location.hostname + ":8787"
-  : "wss://salas.manoelhenrique.com";
+  ? PEDIDO || "ws://" + location.hostname + ":8787"
+  : /\.pages\.dev$/.test(location.hostname) && /^wss:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.workers\.dev$/.test(PEDIDO)
+    ? PEDIDO
+    : "wss://salas.manoelhenrique.com";
 
 /** Escapa texto que vem de jogadores antes de entrar no HTML. */
 export const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -27,25 +34,40 @@ export function idAleatorio(tam = 20) {
   return Array.from(b, (x) => "abcdefghijklmnopqrstuvwxyz0123456789"[x % 36]).join("");
 }
 
-export function idDoAparelho() {
+/**
+ * Segredo de sessão do aparelho (protocolo 2). Fica só neste celular e na sala; os outros
+ * jogadores veem apenas o id público que a sala sorteia. É uma chave nova, separada do
+ * antigo "qss_id", que na versão 1 circulava para todo mundo.
+ */
+export function sessaoDoAparelho() {
   try {
-    let id = localStorage.getItem("qss_id");
-    if (!id || !/^[a-z0-9]{6,40}$/.test(id)) {
-      id = idAleatorio(16);
-      localStorage.setItem("qss_id", id);
+    let s = localStorage.getItem("qss_sessao");
+    if (!s || !/^[a-z0-9]{20,40}$/.test(s)) {
+      s = idAleatorio(24);
+      localStorage.setItem("qss_sessao", s);
     }
-    return id;
-  } catch {
-    return idAleatorio(16);
+    return s;
+  } catch (err) {
+    return idAleatorio(24);
   }
 }
 
+// ?demo: a sala roda no próprio navegador (jogo/local.js), sem servidor.
+export const DEMO = /[?&]demo(=|&|$)/.test(location.search);
+
+const ACOES_DE_FASE = ["votar_porta", "usar_carta", "responder", "desafio", "piramide"];
+const mediana = (l) => { const o = l.slice().sort((x, y) => x - y); return o[Math.floor(o.length / 2)]; };
+
 /**
- * Conexão em tempo real com a sala. Reconecta sozinha se a internet piscar e guarda a
- * diferença de relógio com o servidor para os cronômetros.
- * aoRecusar(motivo): "inexistente" | "ocupada" | "chave" | "dados".
+ * Conexão em tempo real com a sala (protocolo 2). Reconecta sozinha se a internet piscar.
+ * - Relógio: pings com a hora do aparelho; a diferença para o servidor é a mediana das 5
+ *   últimas medidas, descontando metade do tempo de ida e volta.
+ * - Ações: enviar(msg, aoConfirmar) numera a ação, anexa a fase atual (para não valer numa
+ *   fase que já passou) e reenvia depois de uma reconexão; a sala responde
+ *   {t:"ack", a, ok, motivo} e não refaz uma ação repetida.
+ * aoRecusar(motivo): "inexistente" | "ocupada" | "chave" | "dados" | "cheia" | "removido".
  */
-export function conectar({ codigo, papel, chave, id, criar, semTV, aoEstado, aoErro, aoRecusar, aoMudarConexao }) {
+export function conectar({ codigo, papel, chave, sessao, criar, semTV, aoEstado, aoErro, aoRecusar, aoMudarConexao }) {
   const avisar = (ok) => { if (aoMudarConexao) aoMudarConexao(ok); };
   let ws = null;
   let vivo = true;
@@ -53,34 +75,62 @@ export function conectar({ codigo, papel, chave, id, criar, semTV, aoEstado, aoE
   let timer = 0;
   let ping = 0;
   let offset = 0;
+  let medidas = [];
   let recebido = 0;
+  let seq = 0;
+  let proxima = 1;
+  const pendentes = {}; // a -> {msg, aoConfirmar, em}
+
+  const mandar = (m) => { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(m)); return true; } return false; };
+  const medir = () => mandar({ t: "ping", c: Date.now() });
 
   const abrir = () => {
-    const q = new URLSearchParams({ papel });
+    const q = new URLSearchParams({ papel: papel });
     if (chave) q.set("chave", chave);
-    if (id) q.set("id", id);
+    if (sessao) { q.set("v", "2"); q.set("sessao", sessao); }
     if (criar) q.set("criar", "1");
     if (criar && semTV) q.set("semtv", "1");
-    try { ws = new WebSocket(`${SERVIDOR}/palco/${codigo}?${q}`); } catch { return depois(); }
+    try { ws = DEMO && window.__qssWebSocketLocal ? new window.__qssWebSocketLocal(SERVIDOR + "/palco/" + codigo + "?" + q) : new WebSocket(SERVIDOR + "/palco/" + codigo + "?" + q); } catch (err) { return depois(); }
     let recusada = false;
     ws.onopen = () => {
       tentativas = 0;
       avisar(true);
       clearInterval(ping);
-      ping = setInterval(() => ws.readyState === 1 && ws.send(JSON.stringify({ t: "ping" })), 20000);
+      // 5 medidas logo de cara, depois uma a cada 15 s (serve também para manter a conexão viva)
+      for (let i = 0; i < 5; i++) setTimeout(medir, i * 250);
+      ping = setInterval(medir, 15000);
+      // Ações que ficaram sem confirmação antes de cair (a sala ignora repetidas)
+      Object.keys(pendentes).forEach((a) => {
+        const p = pendentes[a];
+        if (Date.now() - p.em > 20000) { delete pendentes[a]; if (p.aoConfirmar) p.aoConfirmar(false, "offline"); }
+        else mandar(p.msg);
+      });
     };
     ws.onmessage = (ev) => {
       let m;
-      try { m = JSON.parse(ev.data); } catch { return; }
+      try { m = JSON.parse(ev.data); } catch (err) { return; }
       if (m.t === "estado") {
-        offset = m.estado.agora - Date.now();
+        if (!medidas.length) offset = m.estado.agora - Date.now();
+        if (typeof m.estado.seq === "number") seq = m.estado.seq;
         // Confirma que a pergunta chegou: a resposta só abre quando todos receberam.
         const p = m.estado.pergunta;
         if (papel === "jogador" && m.estado.fase === "leitura" && p && recebido < p.n) {
           recebido = p.n;
-          ws.send(JSON.stringify({ t: "recebi", n: p.n }));
+          mandar({ t: "recebi", n: p.n });
         }
         aoEstado(m.estado, m.voce);
+      } else if (m.t === "pong") {
+        if (typeof m.c === "number") {
+          const volta = Date.now();
+          medidas.push(m.agora + (volta - m.c) / 2 - volta);
+          if (medidas.length > 5) medidas.shift();
+          offset = mediana(medidas);
+        }
+      } else if (m.t === "ack") {
+        const p = pendentes[m.a];
+        if (!p) return;
+        delete pendentes[m.a];
+        if (p.aoConfirmar) p.aoConfirmar(!!m.ok, m.motivo || null);
       } else if (m.t === "erro") {
         if (m.codigo) { recusada = true; vivo = false; if (aoRecusar) aoRecusar(m.codigo); }
         else if (aoErro) aoErro(m.msg);
@@ -95,17 +145,27 @@ export function conectar({ codigo, papel, chave, id, criar, semTV, aoEstado, aoE
   const depois = () => {
     tentativas++;
     clearTimeout(timer);
-    timer = setTimeout(abrir, Math.min(5000, 400 * 2 ** tentativas));
+    timer = setTimeout(abrir, Math.min(5000, 400 * Math.pow(2, tentativas)));
   };
   abrir();
   // Depois da primeira conexão, nunca mais pedir para criar: só voltar.
-  const semCriar = () => { criar = false; };
-  setTimeout(semCriar, 3000);
+  setTimeout(() => { criar = false; }, 3000);
 
   return {
-    enviar(msg) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); },
+    /** Manda uma ação. aoConfirmar(ok, motivo) é chamado com a resposta da sala (ou "offline"). */
+    enviar(msg, aoConfirmar) {
+      if (msg.t === "ping" || msg.t === "recebi" || (!sessao && papel !== "tv")) { mandar(msg); return; }
+      const a = proxima++;
+      const m = Object.assign({}, msg, { a: a });
+      if (ACOES_DE_FASE.indexOf(msg.t) >= 0 || (msg.t === "comando" && msg.acao === "pular")) m.f = seq;
+      pendentes[a] = { msg: m, aoConfirmar: aoConfirmar, em: Date.now() };
+      mandar(m);
+      // Sem resposta em 8 s (conexão ruim): avisa a tela, mas a ação continua guardada para reenvio.
+      setTimeout(() => { if (pendentes[a] && aoConfirmar) aoConfirmar(null, "lento"); }, 8000);
+    },
     agora: () => Date.now() + offset,
-    fechar() { vivo = false; clearTimeout(timer); clearInterval(ping); try { ws.close(); } catch { /* ok */ } },
+    online: () => !!(ws && ws.readyState === 1),
+    fechar() { vivo = false; clearTimeout(timer); clearInterval(ping); try { ws.close(); } catch (err) { /* ok */ } },
   };
 }
 

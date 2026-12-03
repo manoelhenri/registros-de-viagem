@@ -618,3 +618,9 @@ a.cel-botao { display: block; text-decoration: none; text-align: center; }
 
 .cel-linha .cel-botao { white-space: nowrap; }
 .fase-lobby .topo-meio { display: none; }
+
+/* Estado de envio da jogada (protocolo 2) */
+.cel-envio { display: inline-block; margin: 10px auto 0; padding: 6px 14px; border-radius: 999px; font: 700 15px var(--fonte); background: #0003; color: #fff; }
+.cel-envio.envio-enviando, .cel-envio.envio-lento { opacity: .85; animation: pulsaCel .8s infinite alternate; }
+.cel-envio.envio-confirmada { background: #1FD1C1; color: #0b2b33; }
+.cel-envio.envio-recusada, .cel-envio.envio-encerrado, .cel-envio.envio-offline { background: #FF4FA3; color: #fff; }

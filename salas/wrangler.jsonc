@@ -16,5 +16,20 @@
     { "tag": "v1", "new_sqlite_classes": ["Sala"] },
     { "tag": "v2", "new_sqlite_classes": ["Palco"] }
   ],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Homologação (QSS 2.0): Worker separado, sem domínio próprio, salas e dados separados da
+  // produção. Publicar com: npx wrangler deploy --env homologacao. Ver docs/QSS-2-ROADMAP.md.
+  "env": {
+    "homologacao": {
+      "name": "salas-jogos-homologacao",
+      "workers_dev": true,
+      "routes": [],
+      "durable_objects": {
+        "bindings": [
+          { "name": "SALA", "class_name": "Sala" },
+          { "name": "PALCO", "class_name": "Palco" }
+        ]
+      }
+    }
+  }
 }

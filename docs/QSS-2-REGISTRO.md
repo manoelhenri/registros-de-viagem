@@ -1,0 +1,112 @@
+# Quem Sabe, Sobe! 2.0: registro de execução
+
+Diário das etapas: o que foi feito, como foi testado, decisões e pendências. Mais recente em cima.
+"Teste real" = rodou de verdade (Node, navegador automatizado ou wrangler local). "Simulação" =
+modelo com hipóteses declaradas, não gente jogando.
+
+## 3/12/2026: etapas 0 e 1 (fundação técnica)
+
+### Feito
+
+- Branch `qss-2` criada a partir da `main` (c11b5c5, o jogo publicado). `arte/`, `docs/` e
+  `testes/` entraram no `.eleventyignore`.
+- **Motor da sala** (`static-jogos/quem-sabe-sobe/jogo/sala.js`, classe `MotorSala`): todas as
+  regras saíram de `salas/src/palco.js`, que virou um adaptador de ~100 linhas (WebSocket com
+  hibernação, storage e alarme). O motor recebe relógio, sorteio, clientes, salvar e agendar por
+  injeção, então o mesmo código roda no servidor, no navegador (modo demonstração) e nos testes,
+  com sorteio por semente.
+- **Protocolo 2**:
+  - segredo de sessão (`qss_sessao`, nova chave no `localStorage`) separado do **id público**
+    sorteado pela sala; o segredo nunca sai em mensagem para outros aparelhos;
+  - toda ação leva um número `a` e recebe `{t:"ack", a, ok, motivo}`; ação repetida (reenvio
+    depois de cair) é confirmada sem ser refeita;
+  - ações de fase levam a fase `f` (`seq`) e são recusadas se a fase já mudou; "pular" com a
+    mesma fase duas vezes só pula uma;
+  - limites: 20 mensagens por segundo por conexão, 2 KB por mensagem, 16 conexões por sala;
+  - relógio: 5 pings ao conectar e um a cada 15 s; diferença = mediana das 5 últimas medidas
+    descontando metade da ida e volta;
+  - confirmações zeram a cada partida.
+- **Compatibilidade**: o servidor aceita protocolo 1 (páginas antigas abertas durante a
+  publicação). Um cliente v1 não pode usar como id o id público de alguém (recusado), e o segredo
+  v2 nunca circula, então o protocolo antigo não abre brecha no novo. A chave `ACEITA_V1` desliga
+  o protocolo 1 depois da transição.
+- **Migração** (`migrar()`): sala salva pelo servidor antigo ganha os campos novos sem perder a
+  partida.
+- **Celular**: estados de envio visíveis (enviando, recebida pela sala, conexão lenta, não aceita,
+  prazo encerrado, sem conexão); a escolha volta atrás quando a sala recusa. Ids comparados pelo
+  id público que vem em `voce.id`.
+- **Modo demonstração**: `?demo` (celular, sala no próprio navegador com 3 robôs) e `?demo=tv`
+  (TV com 4 robôs, começa sozinha). O motor só é baixado nesse modo.
+- **Homologação**: ambiente `homologacao` no `wrangler.jsonc` (Worker separado, sem domínio) e
+  `?servidor=` aceito só em `*.pages.dev` apontando para `*.workers.dev`. Falta publicar (ver
+  pendências).
+- **Arte**: `arte/quem-sabe-sobe/kit.py` (materiais procedurais, luz, câmera, render) e a prancha
+  de materiais.
+
+### Testes reais
+
+| Teste | Como | Resultado |
+|---|---|---|
+| Motor e protocolo (18 casos) | `node --test testes/quem-sabe-sobe/*.test.mjs` | 18 de 18 passam |
+| Partida TV + 2 celulares + robôs, queda e volta, saída no meio, "Jogar de novo" | Playwright (Chromium, iPhone 13) contra `wrangler dev` | Pódio, sem erro de JavaScript |
+| Partida sem TV, 3 celulares | Playwright contra `wrangler dev` | Pódio, sem erro de JavaScript |
+| Modo demonstração (TV e celular) | Playwright, sem servidor | Fases avançam; selo "✓ Recebida pela sala" aparece; só erro de rede das fontes do Google (bloqueadas neste ambiente) |
+| Migração: servidor antigo cria a sala no meio da partida, servidor novo continua | `wrangler dev` com o mesmo estado, trocando o código | TV volta; jogador v1 volta como ele mesmo e a partida avança pelo alarme |
+| Rollback: servidor novo cria, antigo continua | idem | Sala avança; TV volta; jogador v2 é recusado (esperado: antigo não conhece o segredo) e o segredo não serve como id v1 |
+| ES2019 (TVs antigas) | `acorn --ecma2019` em todos os `.js` do jogo | Sem erro |
+| Builds do blog, jogos e receitas | `npm run build`, `build:jogos`, `build:receitas` | Sem erro e sem aviso novo |
+
+### Simulações (hipóteses, não gente real)
+
+`node testes/quem-sabe-sobe/simular-equilibrio.mjs`. Perfis: craque (85% de acerto, rápido),
+médio (62%), lento (62%, devagar), criança (40%, devagar), chutador (28%, muito rápido).
+Leitura: adulto 200 palavras/min, criança 110, mais 2,5 s para decidir.
+
+### Pirâmide (5.000 partidas por elenco)
+
+| Jogadores | Vitórias por perfil | Virada | Relâmpagos (média) | Sem ninguém no topo |
+|---|---|---|---|---|
+| craque, crianca | craque 100% | 0% | 6.3 | 0% |
+| medio, lento | medio 94% · lento 6% | 32% | 7.2 | 0% |
+| craque, medio, crianca | craque 98% · medio 2% | 6% | 5.4 | 0% |
+| medio, medio, lento, crianca | medio 97% · lento 2% · crianca 0% | 53% | 6.4 | 0% |
+| craque, medio, lento, crianca, chutador | craque 80% · chutador 17% · medio 3% · lento 0% · crianca 0% | 23% | 6.2 | 0% |
+| craque, medio, medio, lento, crianca, chutador | craque 79% · chutador 16% · medio 4% · lento 0% | 25% | 6.3 | 0% |
+
+### Cronômetros (651 perguntas; palavras com alternativas: mediana 14, maior 38)
+
+| Leitor | Resposta | Perguntas com aperto (< 5 s de folga) | Pior caso |
+|---|---|---|---|
+| adulto (200 ppm) | 15 s | 0.0% | nunca falta |
+| adulto (200 ppm) | 25 s | 0.0% | nunca falta |
+| criança (110 ppm) | 15 s | 1.4% | 1.1 s a menos |
+| criança (110 ppm) | 25 s | 0.0% | nunca falta |
+
+**Leitura dos números:**
+
+- A pirâmide premia quem sabe mais, como deve, mas **o chutador rápido vence 16% a 17% das
+  partidas com 5 ou 6 jogadores**: na relâmpago de duas opções, chutar rápido dá 50% de acerto e
+  o bônus de velocidade. Proposta para a etapa de regras: bônus de velocidade só para quem
+  respondeu depois de um tempo mínimo de leitura, ou relâmpago com 3 opções.
+- Entre craque e criança, a criança nunca vence: o modo família precisa de compensação própria
+  (largada maior para quem está atrás, ou relâmpago adaptada).
+- Cronômetros: com 15 s, 1,4% das perguntas não dão tempo para uma criança ler tudo (no pior
+  caso faltam 1,1 s). Com 25 s, nenhuma. **Decisão proposta: modo família usa 25 s por padrão.**
+
+### Decisões
+
+- O segredo de sessão usa uma chave nova (`qss_sessao`) em vez do antigo `qss_id`, porque o
+  `qss_id` já circulou como id público na versão 1.
+- O celular novo só fala o protocolo 2. Ordem de publicação: Worker primeiro, páginas depois
+  (ver o roteiro).
+- O motor não usa `?.`, `??` nem APIs novas, porque roda também no navegador das TVs.
+
+### Pendências
+
+- Publicar o Worker de homologação (`npx wrangler deploy --env homologacao`) e confirmar a
+  prévia da branch `qss-2` no Cloudflare Pages: precisa de acesso ao painel/token da Cloudflare.
+- Prancha de materiais: segunda versão renderizada; aguardando revisão do dono.
+- Etapa 2 (benchmark visual, roteiro de câmera) e o restante da primeira entrega visual.
+- Desligar o protocolo 1 uma semana depois da publicação (`ACEITA_V1 = false`).
+- Limitação conhecida da transição: um jogador que entrou pelo protocolo 1 continua com o id
+  público servindo de credencial até o protocolo 1 ser desligado.

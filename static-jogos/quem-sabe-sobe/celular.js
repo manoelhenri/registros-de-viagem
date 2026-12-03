@@ -7,7 +7,7 @@
 // Sem "?." e "??" (ver comum.js).
 import { boneco } from "./personagens.js";
 import { liberarSom, alternarMudo, estaMudo, som } from "./som.js";
-import { esc, por, milhar, idDoAparelho, conectar, OPCOES, atualizarRelogios, manterTelaAcesa, confirmar, desenharQR, confete } from "./comum.js";
+import { esc, por, milhar, sessaoDoAparelho, DEMO, conectar, OPCOES, atualizarRelogios, manterTelaAcesa, confirmar, desenharQR, confete } from "./comum.js";
 import qrcode from "./qrcode.js";
 import { CARTA_INFO, COR_PERSONAGEM, NOMES_PERSONAGEM, PERSONAGENS, TEMPO, FALAS, DEGRAUS, ranking } from "./regras.js";
 
@@ -69,7 +69,8 @@ export function iniciarCelular(raiz, codigoInicial, opcoes) {
   let criar = !!(opcoes && opcoes.criar);
   let codigo = codigoInicial || novoCodigo();
   document.title = "Quem Sabe, Sobe! · " + codigo;
-  const id = idDoAparelho();
+  const sessao = sessaoDoAparelho();
+  let id = null; // id público, sorteado pela sala (vem em voce.id)
   let e = null;
   let voce = null;
   let conectado = false;
@@ -87,10 +88,10 @@ export function iniciarCelular(raiz, codigoInicial, opcoes) {
   function abrir() {
     if (conexao) conexao.fechar();
     conexao = conectar({
-      codigo: codigo, papel: "jogador", id: id, criar: criar, semTV: criar,
+      codigo: codigo, papel: "jogador", sessao: sessao, criar: criar, semTV: criar,
       aoEstado: (est, v) => {
-        e = est; voce = v;
-        if (criar) { criar = false; history.replaceState({ qss: "marcador" }, "", "?sala=" + codigo); document.title = "Quem Sabe, Sobe! · " + codigo; }
+        e = est; voce = v; id = v ? v.id : null;
+        if (criar) { criar = false; history.replaceState({ qss: "marcador" }, "", DEMO ? "?demo" : "?sala=" + codigo); document.title = "Quem Sabe, Sobe! · " + codigo; }
         desenhar();
       },
       aoErro: (msg) => aviso(msg),
@@ -104,7 +105,33 @@ export function iniciarCelular(raiz, codigoInicial, opcoes) {
     });
   }
   abrir();
-  const enviar = (m) => conexao.enviar(m);
+  const enviar = (m, cb) => conexao.enviar(m, cb);
+  // Estados de envio de uma jogada: enviando, confirmada, lento, recusada, encerrado, offline.
+  const MOTIVO = {
+    prazo: "O tempo já tinha acabado.", fase: "O tempo já tinha acabado.", ja: "", cortada: "Essa alternativa foi cortada.",
+    alvo: "Escolha outro jogador.", offline: "Sem conexão: a jogada não chegou.", anfitriao: "Só o anfitrião pode fazer isso.",
+  };
+  function jogada(m, desfazer) {
+    const meu = L;
+    meu.envio = conexao.online() ? "enviando" : "offline";
+    enviar(m, (ok, motivo) => {
+      if (L !== meu) return; // a fase já mudou
+      if (ok === true || motivo === "ja") meu.envio = "confirmada";
+      else if (ok === null) meu.envio = "lento";
+      else {
+        meu.envio = motivo === "prazo" || motivo === "fase" ? "encerrado" : motivo === "offline" ? "offline" : "recusada";
+        if (desfazer) desfazer();
+        const t = MOTIVO[motivo] === undefined ? (motivo && motivo.length > 12 ? motivo : "Não deu certo. Tente de novo.") : MOTIVO[motivo];
+        if (t) aviso(t);
+      }
+      desenhar();
+    });
+  }
+  const SELO = {
+    enviando: "Enviando…", confirmada: "✓ Recebida pela sala", lento: "Conexão lenta, tentando de novo…",
+    recusada: "Não foi aceita", encerrado: "Prazo encerrado", offline: "Sem conexão",
+  };
+  const selo = () => (L.envio ? `<p class="cel-envio envio-${L.envio}" role="status">${SELO[L.envio]}</p>` : "");
   const semTV = () => !!(e && e.semTV);
   const souAnfitriao = () => !!(e && e.anfitriao === id);
 
@@ -164,22 +191,23 @@ export function iniciarCelular(raiz, codigoInicial, opcoes) {
       try { localStorage.setItem("qss_nome", n); } catch (err) { /* ok */ }
       enviar({ t: "entrar", nome: n, personagem: escolha });
     } else if (a === "trocar") enviar({ t: "trocar", personagem: v });
-    else if (a === "porta") { L.voto = Number(v); enviar({ t: "votar_porta", porta: L.voto }); desenhar(); }
+    else if (a === "porta") { L.voto = Number(v); jogada({ t: "votar_porta", porta: L.voto }); desenhar(); }
     else if (a === "carta") { L.carta = L.carta === v ? null : v; desenhar(); }
     else if (a === "guardar") { L.carta = null; desenhar(); }
     else if (a === "alvo" || a === "usar") {
-      enviar({ t: "usar_carta", carta: L.carta, alvo: v || undefined });
-      L.jogada = { carta: L.carta, alvo: v || null };
+      const carta = L.carta;
+      jogada({ t: "usar_carta", carta: carta, alvo: v || undefined }, () => { L.jogada = null; });
+      L.jogada = { carta: carta, alvo: v || null };
       L.carta = null;
       desenhar();
-    } else if (a === "responder") { L.resposta = Number(v); enviar({ t: "responder", opcao: L.resposta }); desenhar(); }
+    } else if (a === "responder") { if (L.resposta !== undefined && L.resposta !== null) return; L.resposta = Number(v); jogada({ t: "responder", opcao: L.resposta }, () => { if (L.envio === "recusada") L.resposta = null; }); desenhar(); }
     else if (a === "item") {
       const i = Number(v);
       L.ordem = L.ordem.indexOf(i) >= 0 ? L.ordem.filter((x) => x !== i) : L.ordem.concat([i]);
       desenhar();
     } else if (a === "limpar") { L.ordem = []; desenhar(); }
-    else if (a === "enviar-ordem") { if (L.ordem.length === 4) { enviar({ t: "desafio", ordem: L.ordem }); L.enviado = true; desenhar(); } }
-    else if (a === "pir") { L.pir = Number(v); enviar({ t: "piramide", opcao: L.pir }); desenhar(); }
+    else if (a === "enviar-ordem") { if (L.ordem.length === 4) { jogada({ t: "desafio", ordem: L.ordem }, () => { if (L.envio === "recusada") L.enviado = false; }); L.enviado = true; desenhar(); } }
+    else if (a === "pir") { if (L.pir !== undefined) return; L.pir = Number(v); jogada({ t: "piramide", opcao: L.pir }); desenhar(); }
     // Anfitrião
     else if (a === "cmd") enviar({ t: "comando", acao: v, alvo: b.dataset.alvo });
     else if (a === "opcao") enviar({ t: "opcao", chave: v, valor: b.getAttribute("aria-pressed") !== "true" });
@@ -372,7 +400,7 @@ export function iniciarCelular(raiz, codigoInicial, opcoes) {
         return `<div class="cel-piramide"><p class="cel-cat">Degrau ${eu.degrau} de ${DEGRAUS}</p><h2>${esc(pr.texto)}</h2>
           <div class="cel-duas">${pr.opcoes.map((o, i) => `<button class="cel-opcao grande${L.pir === i ? " escolhida" : ""}" data-a="pir" data-v="${i}" ${L.pir !== undefined ? "disabled" : ""} style="--c:${OPCOES[i].cor};--t:${OPCOES[i].texto}">
             <span class="letra">${OPCOES[i].letra}</span><span>${esc(o)}</span></button>`).join("")}</div>
-          ${L.pir !== undefined ? `<p class="cel-texto">Resposta enviada!</p>` : ""}</div>`;
+          ${L.pir !== undefined ? selo() : ""}</div>`;
       }
       case "piramide_rev": {
         const pr = e.piramide;
@@ -434,7 +462,7 @@ export function iniciarCelular(raiz, codigoInicial, opcoes) {
     const cartas = (voce && voce.cartas) || [];
     const outros = e.jogadores.filter((j) => j.id !== eu.id);
     const portas = (e.portas || []).map((pt, i) => `<button class="cel-porta${L.voto === i ? " votada" : ""}${pt.surpresa ? " surpresa" : ""}" data-a="porta" data-v="${i}">
-      <span>${pt.icone}</span><b>${esc(pt.nome)}</b>${L.voto === i ? "<i>seu voto</i>" : ""}${semTV() && pt.votos.length ? `<small>${pt.votos.length} voto${pt.votos.length > 1 ? "s" : ""}</small>` : ""}</button>`).join("");
+      <span>${pt.icone}</span><b>${esc(pt.nome)}</b>${L.voto === i ? "<i>seu voto" + (L.envio === "confirmada" ? " ✓" : "") + "</i>" : ""}${semTV() && pt.votos.length ? `<small>${pt.votos.length} voto${pt.votos.length > 1 ? "s" : ""}</small>` : ""}</button>`).join("");
     let mao = "";
     if (e.opcoes.sabotagens) {
       if (L.jogada) {
@@ -460,7 +488,7 @@ export function iniciarCelular(raiz, codigoInicial, opcoes) {
     if (L.resposta !== null && L.resposta !== undefined) {
       const o = OPCOES[L.resposta];
       return `<div class="cel-msg"><div class="cel-enviada" style="background:${o.cor};color:${o.texto}"><b>${o.letra}</b> ${esc(q.opcoes[L.resposta])}</div>
-        <h2>Resposta enviada!</h2><p>${semTV() ? "Esperando os outros…" : "Agora é torcer. Olho na TV."}</p></div>`;
+        <h2>${L.envio === "confirmada" ? "Resposta confirmada!" : L.envio === "encerrado" ? "Não deu tempo!" : "Resposta escolhida"}</h2>${selo()}<p>${semTV() ? "Esperando os outros…" : "Agora é torcer. Olho na TV."}</p></div>`;
     }
     const elim = (voce && voce.eliminadas) || [];
     return `<div class="cel-resposta"><p class="cel-pergunta${semTV() ? " grande" : ""}">${esc(q.texto)}</p><div class="cel-opcoes-area"><div class="cel-opcoes">
@@ -491,7 +519,7 @@ export function iniciarCelular(raiz, codigoInicial, opcoes) {
 
   function telaDesafio(eu) {
     const d = e.desafio;
-    if (L.enviado) return mensagem(eu.personagem, "parado", "Ordem enviada!", "Vamos ver quem acertou…");
+    if (L.enviado) return mensagem(eu.personagem, "parado", L.envio === "confirmada" ? "Ordem confirmada!" : "Ordem escolhida", "Vamos ver quem acertou…", "", selo());
     return `<div class="cel-desafio"><p class="cel-selo">⚡ Desafio</p><h2>${esc(d.enunciado)}</h2>
       <p class="cel-texto pequeno">Toque na ordem: primeiro o ${esc(d.rotulos[0])}, por último o ${esc(d.rotulos[1])}.</p>
       <div class="cel-itens">${d.itens.map((it, i) => { const pos = L.ordem.indexOf(i); return `<button class="cel-item${pos >= 0 ? " marcado" : ""}" data-a="item" data-v="${i}"><b>${pos >= 0 ? pos + 1 : ""}</b><span>${esc(it)}</span></button>`; }).join("")}</div>
