@@ -4,6 +4,27 @@ Diário das etapas: o que foi feito, como foi testado, decisões e pendências. 
 "Teste real" = rodou de verdade (Node, navegador automatizado ou wrangler local). "Simulação" =
 modelo com hipóteses declaradas, não gente jogando.
 
+## 3/12/2026 (noite): três propostas do Pastelzinho e benchmark
+
+- `arte/quem-sabe-sobe/pastelzinho.py A|B|C`: corpo modelado por malha (meia-lua com dobra
+  embaixo, perfil estufado, aba fina, ondulação e marcas de garfo na borda, leve assimetria), não
+  por primitivas. Mesma luz, câmera e tablado nas três. Render de cada uma: cerca de 2 min
+  (800x1000, 48 amostras, CPU de 2 núcleos).
+  - A "Feira": massa frita (dourada, mais escura na aba, bolhas), olhos de botão costurados,
+    boca de feltro, membros de massinha.
+  - B "Programa de auditório": feltro com costura aparente, olhos de boneco, sobrancelhas de
+    feltro, pernas e braços de arame, luvas.
+  - C "Brinquedo de lata": madeira pintada, rosto numa placa pintada (troca por expressão),
+    braços e pescoço de mola, base torneada.
+- Autocrítica antes da revisão do dono: o braço levantado da A parece um cano e a mão é pequena;
+  o chapéu é o mesmo nas três e ainda parece nuvem de massinha; nenhuma tem pose de vitória nem
+  close de material ainda (ficam para depois da escolha do estilo, para não multiplicar render).
+- `docs/QSS-2-BENCHMARK.md`: análise tela por tela a partir de textos de análises e da Wikipedia.
+  **As capturas em si ainda não foram vistas**: o ambiente na nuvem não acessa esses sites e o
+  navegador do app no computador do dono recusou a PlayStation Store e o Worthplaying com erro de
+  certificado (provável filtro de rede). Pendente: prints ou vídeo enviados pelo dono, ou o
+  navegador do app numa rede sem filtro.
+
 ## 3/12/2026: etapas 0 e 1 (fundação técnica)
 
 ### Feito
