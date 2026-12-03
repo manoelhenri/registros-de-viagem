@@ -48,7 +48,7 @@ modelo com hipóteses declaradas, não gente jogando.
 
 - Corredor: parede lisa demais (o desgaste da madeira não aparece de longe), o chão não reflete
   as lâmpadas, e ainda é uma parede, não um corredor com profundidade em camadas.
-- Pirâmide v1: piso dos degraus invisível (corrigido na v2, ver imagem).
+- Pirâmide v1: piso dos degraus invisível (corrigido na v2). Na composição com sprites, o boneco na escala natural cobria 7 degraus: para 6 jogadores caberem subindo, o boneco precisa ter cerca de 3 degraus de altura (decisão de escala: a pirâmide é grande, os bonecos pequenos nela).
 - Animação: o pulo é baixo e as pernas esticam em vez de o corpo inteiro subir; falta a sombra de
   contato no sprite (no GIF ela foi desenhada por cima, como o navegador fará).
 
