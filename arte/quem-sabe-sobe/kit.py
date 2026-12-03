@@ -166,8 +166,15 @@ def feltro(cor, nome="feltro"):
     b.inputs["Sheen Weight"].default_value = 1.0
     b.inputs["Sheen Roughness"].default_value = 0.3
     b.inputs["Sheen Tint"].default_value = (1, 1, 1, 1)
+    # fibras em duas escalas: tufos médios e penugem fina (aparece no close)
     fibras = _ruido(nt, 140, 16, 0.85)
-    _relevo(nt, b, fibras.outputs["Fac"], 0.6, 0.01)
+    penugem = _ruido(nt, 900, 4, 0.9)
+    soma = nt.nodes.new("ShaderNodeMath")
+    soma.operation = "MULTIPLY_ADD"
+    nt.links.new(penugem.outputs["Fac"], soma.inputs[0])
+    soma.inputs[1].default_value = 0.7
+    nt.links.new(fibras.outputs["Fac"], soma.inputs[2])
+    _relevo(nt, b, soma.outputs[0], 0.75, 0.008)
     return m
 
 
@@ -307,3 +314,40 @@ def render(caminho, largura=1280, altura=720, amostras=96, transparente=False):
     sc.view_settings.look = "AgX - Medium High Contrast"
     sc.render.filepath = caminho
     bpy.ops.render.render(write_still=True)
+
+
+def lantejoulas(cor, cor2=None, nome="lantejoulas", escala=70):
+    """Lantejoulas de papel metalizado: cada célula do Voronoi é uma lantejoula com tom e brilho próprios."""
+    m, nt, b = _novo(nome)
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    vor = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor.inputs["Scale"].default_value = escala
+    nt.links.new(coord.outputs["Object"], vor.inputs["Vector"])
+    # tom: mistura entre as duas cores pelo sorteio da célula
+    tom = nt.nodes.new("ShaderNodeMix")
+    tom.data_type = "RGBA"
+    tom.inputs[6].default_value = rgb(cor)
+    tom.inputs[7].default_value = rgb(cor2 or cor)
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(vor.outputs["Color"], sep.inputs["Color"])
+    pot = nt.nodes.new("ShaderNodeMath")
+    pot.operation = "POWER"
+    pot.inputs[1].default_value = 3.0
+    nt.links.new(sep.outputs[0], pot.inputs[0])
+    nt.links.new(pot.outputs[0], tom.inputs[0])
+    nt.links.new(tom.outputs[2], b.inputs["Base Color"])
+    b.inputs["Metallic"].default_value = 0.85
+    # cada lantejoula pega a luz de um jeito: aspereza sorteada por célula
+    rug = nt.nodes.new("ShaderNodeMapRange")
+    rug.inputs["To Min"].default_value = 0.12
+    rug.inputs["To Max"].default_value = 0.5
+    nt.links.new(sep.outputs[1], rug.inputs["Value"])
+    nt.links.new(rug.outputs["Result"], b.inputs["Roughness"])
+    # relevo: bordinha de cada disco + inclinação sorteada
+    soma = nt.nodes.new("ShaderNodeMath")
+    soma.operation = "MULTIPLY_ADD"
+    nt.links.new(sep.outputs[2], soma.inputs[0])
+    soma.inputs[1].default_value = 0.4
+    nt.links.new(vor.outputs["Distance"], soma.inputs[2])
+    _relevo(nt, b, soma.outputs[0], 0.5, 0.01)
+    return m

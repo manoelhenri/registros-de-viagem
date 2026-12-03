@@ -1,7 +1,24 @@
 # Quem Sabe, Sobe! 2.0: direção de arte
 
-Estado: **rascunho de trabalho**. Nada aqui está aprovado além da prancha de materiais, quando
-ela for aprovada.
+Estado: **estilo B aprovado pelo dono em 3/12/2026** ("Programa de auditório"). Prancha de
+materiais ainda em revisão.
+
+## Estilo aprovado: B, "Programa de auditório"
+
+Boneco de programa de TV infantil, limpo, mas feito à mão:
+
+- **Corpo de feltro** com costura aparente onde a peça fecha (pontos de linha de outra cor).
+- **Olhos de boneco**: ovais brancos brilhantes, pupila grande, ponto de brilho; ou olhos de
+  pingue-pongue com pálpebra de feltro (apresentador).
+- **Sobrancelhas de feltro grosso**, móveis: carregam boa parte da expressão.
+- **Boca e olhos trocáveis** (substituição, como no stop-motion): cada expressão é uma peça de
+  feltro colada na frente (boca em D com língua e dentes; olhos felizes em arco). Isso vira o
+  conjunto de bocas para a sincronia aproximada com a fala.
+- **Membros finos de arame** com **luvas grandes de feltro**: silhueta clara e gesto legível de
+  longe na TV.
+- Acessórios de outros materiais do kit (plástico de brinquedo, massinha com brilho, papel,
+  lantejoulas de papel metalizado), para cada personagem ter textura própria.
+- Cada personagem é modelado por malha ou metaballs com intenção (nada de primitiva crua).
 
 ## Linguagem
 
@@ -27,7 +44,7 @@ lâmpadas de letreiro. Uma luz principal quente de estúdio, contra-luz e preenc
 - Simetria perfeita em coisa feita à mão.
 - Qualquer semelhança com personagem, cenário ou logotipo dos jogos de referência.
 
-## Pastelzinho: três propostas (complemento 1)
+## Pastelzinho: três propostas (complemento 1, decidido: B)
 
 Os três partem do mesmo personagem (um pastel de feira com personalidade), mas mudam o que
 importa para o estilo do elenco inteiro:

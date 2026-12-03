@@ -4,6 +4,20 @@ Diário das etapas: o que foi feito, como foi testado, decisões e pendências. 
 "Teste real" = rodou de verdade (Node, navegador automatizado ou wrangler local). "Simulação" =
 modelo com hipóteses declaradas, não gente jogando.
 
+## 3/12/2026 (noite, 2): estilo B aprovado, Pastelzinho B refinado e Clóvis v1
+
+- **Decisão do dono: estilo B ("Programa de auditório")** para todo o elenco.
+- Peças compartilhadas saíram para `arte/quem-sabe-sobe/pecas.py` (corpo de pastel por malha,
+  tubos, metaballs, olhos, bocas); `pastelzinho.py` continua gerando as três propostas.
+- `pastelzinho_b.py <apresentando|vitoria|close>`: chapéu de feltro torneado com pregas
+  irregulares, copa caída e costura na faixa; boca em D colada na superfície (língua e dentes de
+  feltro); pose de vitória com olhos felizes trocados, braços em V, pulo e confete de papel; close
+  do material. O feltro ganhou penugem fina em segunda escala.
+- `clovis.py`: primeira versão do Clóvis Holofote atrás de um púlpito octogonal de madeira
+  pintada, com paletó de lantejoulas (material novo `kit.lantejoulas`), cabeça de feltro com
+  queixão, nariz de bola, olhos de pingue-pongue com pálpebra, topete de massinha com brilho,
+  gravata-borboleta, microfone de plástico e um canhão de luz por trás.
+
 ## 3/12/2026 (noite): três propostas do Pastelzinho e benchmark
 
 - `arte/quem-sabe-sobe/pastelzinho.py A|B|C`: corpo modelado por malha (meia-lua com dobra
