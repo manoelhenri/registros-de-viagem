@@ -59,10 +59,13 @@ p{margin:0 0 12px;max-width:68ch;color:var(--suave)}
 <div class="trio">
   <div class="mic" style="--c:var(--tq)">
     <span class="tag">A · pré-renderizada</span>
-    <h3>Voz gerada antes, em arquivo</h3>
-    <p>espeak-ng em português do Brasil, gratuito e local. Toca igual em qualquer aparelho.</p>
-    <button data-som="espeak">Ouvir</button>
-    <ul><li>Funciona até em TV sem voz instalada</li><li>Este motor soa robótico; a voz natural gratuita que eu queria testar (Piper, voz “faber”) não baixou daqui</li></ul>
+    <h3>Voz de IA gerada antes, em arquivo</h3>
+    <p>Kokoro, modelo aberto de voz (licença Apache 2.0) rodando no meu ambiente, sem serviço pago. Três vozes em português do Brasil:</p>
+    <button data-som="kokoro_pm_santa">Voz masculina “Santa”</button>
+    <button data-som="kokoro_pm_alex">Voz masculina “Alex”</button>
+    <button data-som="kokoro_pf_dora">Voz feminina “Dora”</button>
+    <button data-som="espeak" style="--c:var(--lv)">Comparar: espeak (robótico)</button>
+    <ul><li>Toca igual em qualquer aparelho, até TV sem voz instalada</li><li>Cada fala vira arquivo: as falas fixas do Clóvis (aberturas, viradas, vitória) cabem; perguntas novas ficam na voz B ou na legenda</li></ul>
   </div>
   <div class="mic" style="--c:var(--rs)">
     <span class="tag">B · navegador</span>
@@ -80,7 +83,7 @@ p{margin:0 0 12px;max-width:68ch;color:var(--suave)}
     <ul><li>Leve, igual em todo lugar, combina com bonecos</li><li>Ninguém entende a fala: depende da legenda</li></ul>
   </div>
 </div>
-<p class="nota">Minha recomendação depois de você ouvir: B onde o aparelho tiver uma boa voz pt-BR, C como reserva, e A só se conseguirmos uma voz natural pré-renderizada (precisa liberar o acesso ao Hugging Face nas configurações para baixar a voz gratuita do Piper).</p>
+<p class="nota">Ouça as três vozes da opção A: se uma delas servir para o Clóvis, ela fala as frases fixas do programa e a legenda acompanha; a voz do aparelho (B) pode ler as perguntas onde existir, e o murmúrio (C) fica como reserva.</p>
 </div></section>
 
 <script>

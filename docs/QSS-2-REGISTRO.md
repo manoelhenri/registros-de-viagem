@@ -18,6 +18,10 @@ modelo com hipóteses declaradas, não gente jogando.
     deste ambiente bloqueia; liberar `huggingface.co` nas configurações destrava o teste.
   - B, navegador: `speechSynthesis` pt-BR ao vivo; depende da voz instalada no aparelho.
   - C, murmúrio: sílabas sintetizadas no ritmo e na entonação da frase, com legenda.
+- **Voz natural de IA, sem serviço pago:** o Kokoro (modelo aberto de voz, Apache 2.0, 82 M
+  parâmetros) roda neste ambiente e tem três vozes pt-BR (`pm_santa`, `pm_alex`, `pf_dora`). Os
+  arquivos do modelo vêm das releases do GitHub (o Hugging Face continua bloqueado). Três frases
+  geradas em 9 s no total (`som/voz_kokoro.py`). A página de teste ganhou as três vozes na opção A.
 - **Demonstração do controle no celular**: vídeo de 82 s gravado por navegador automatizado
   (iPhone 13) no modo `?demo` (`testes/quem-sabe-sobe/video-demo-celular.cjs`): entrada, escolha
   do personagem, lobby com robôs, voto de porta, carta de sabotagem, pergunta, revelação e um
