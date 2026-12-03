@@ -1,7 +1,9 @@
 """Pastelzinho, estilo B ("Programa de auditório"), escolhido pelo dono em 3/12/2026.
 
 Uso: python3 arte/quem-sabe-sobe/pastelzinho_b.py <pose> <saida.png> [amostras] [largura] [altura]
-Poses: apresentando | vitoria | close
+Poses: apresentando | vitoria | close | quadro
+  quadro: um quadro do teste de animação (pulinho de comemoração em 12 quadros); o instante sai
+  da variável QSS_T (0 a 1). Com QSS_SPRITE=1 o fundo sai transparente e sem cenário (sprite).
 
 Feltro costurado, olhos de boneco de TV, sobrancelhas de feltro, braços e pernas de arame, luvas.
 Bocas e olhos são peças trocáveis (como no stop-motion de substituição): a pose escolhe quais.
@@ -20,7 +22,9 @@ import kit  # noqa: E402
 from pecas import Pastel, tubo, bolhas, olho_pintado  # noqa: E402
 
 args = [a for a in sys.argv if not a.endswith(".py")]
-POSE = next((a for a in args if a in ("apresentando", "vitoria", "close")), "apresentando")
+POSE = next((a for a in args if a in ("apresentando", "vitoria", "close", "quadro")), "apresentando")
+SPRITE = os.environ.get("QSS_SPRITE") == "1" or POSE == "quadro"
+T = float(os.environ.get("QSS_T", "0"))
 saida = next((a for a in args if a.endswith(".png")), f"/tmp/pastel_b_{POSE}.png")
 numeros = [a for a in args if a.isdigit()]
 AMOSTRAS = int(numeros[0]) if numeros else 64
@@ -30,16 +34,17 @@ rnd = random.Random(11)
 kit.limpar()
 
 # ---------------------------------------------------------------- cenário (o mesmo das propostas)
-bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0))
-bpy.context.object.scale = (40, 40, 1)
-bpy.context.object.data.materials.append(kit.papel("#4A3366", "chao"))
-bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 6, 6), rotation=(math.radians(90), 0, 0))
-bpy.context.object.scale = (40, 14, 1)
-bpy.context.object.data.materials.append(kit.papel("#3B2952", "parede"))
-bpy.ops.mesh.primitive_cylinder_add(radius=1.9, depth=0.16, vertices=96, location=(0, 0, 0.08))
-tablado = bpy.context.object
-kit.suavizar(tablado, 1, 0.03)
-tablado.data.materials.append(kit.madeira_pintada("#57C6D5", "tablado", desgaste=0.12))
+if not SPRITE:
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0))
+    bpy.context.object.scale = (40, 40, 1)
+    bpy.context.object.data.materials.append(kit.papel("#4A3366", "chao"))
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 6, 6), rotation=(math.radians(90), 0, 0))
+    bpy.context.object.scale = (40, 14, 1)
+    bpy.context.object.data.materials.append(kit.papel("#3B2952", "parede"))
+    bpy.ops.mesh.primitive_cylinder_add(radius=1.9, depth=0.16, vertices=96, location=(0, 0, 0.08))
+    tablado = bpy.context.object
+    kit.suavizar(tablado, 1, 0.03)
+    tablado.data.materials.append(kit.madeira_pintada("#57C6D5", "tablado", desgaste=0.12))
 PISO = 0.16
 cenario = set(bpy.data.objects)
 
@@ -216,14 +221,72 @@ def confete(centro, raio, quantos=70):
 
 # ---------------------------------------------------------------- montagem por pose
 p = Pastel(a=0.88, b=1.42, c=0.26, espessura=0.36, aba=0.12, ondas=13, garfo=0)
-pulo = 0.45 if POSE == "vitoria" else 0.0
+
+# Pulinho de comemoração: chaves (instante, pulo, achata, braços, joelho). Achata > 0 amassa,
+# < 0 estica (squash and stretch). Entre as chaves, interpolação suave.
+CHAVES = [(0.0, 0.0, 0.0, 0.1, 0.0), (0.17, 0.0, 0.13, 0.0, 0.65), (0.33, 0.28, -0.09, 0.75, 0.1),
+          (0.5, 0.5, -0.04, 1.0, 0.35), (0.67, 0.3, 0.0, 0.9, 0.2), (0.83, 0.0, 0.15, 0.4, 0.75), (1.0, 0.0, 0.0, 0.1, 0.0)]
+
+
+def no_instante(t):
+    for a, b in zip(CHAVES, CHAVES[1:]):
+        if a[0] <= t <= b[0]:
+            u = (t - a[0]) / (b[0] - a[0])
+            u = u * u * (3 - 2 * u)
+            return [x + (y - x) * u for x, y in zip(a[1:], b[1:])]
+    return list(CHAVES[0][1:])
+
+
+PULO, ACHATA, BRACOS, JOELHO = no_instante(T % 1.0) if POSE == "quadro" else (0, 0, 0, 0)
+pulo = 0.45 if POSE == "vitoria" else (PULO - ACHATA * 0.35 if POSE == "quadro" else 0.0)
 sobe = PISO + 1.05 + pulo
 corpo = p.malha("pastel_B")
 corpo.data.materials.append(FELTRO)
 corpo.location.z = sobe
 costura_aba(p, sobe)
 
-if POSE == "vitoria":
+if POSE == "quadro":
+    antes = set(bpy.data.objects)
+    no_ar = PULO > 0.12
+    if no_ar:
+        olhos_felizes(p, sobe)
+        sobrancelhas(p, sobe, (0.06, 0.06), levanta=0.05)
+        boca_aberta(p, 0.36, 0.5, 0.34, sobe, sorriso=0.07)
+    else:
+        for nome, x, z in (("olho_e", -0.27, 0.62), ("olho_d", 0.27, 0.62)):
+            o = olho_pintado(nome, p, x, z, 0.17, 0.22 * (1 - ACHATA), olhar=(0.0, -0.05))
+            o.location.z += sobe
+        sobrancelhas(p, sobe, levanta=-0.04 * ACHATA / 0.15)
+        boca_aberta(p, 0.36, 0.42, 0.18 + 0.1 * BRACOS, sobe)
+    chapeu_feltro((0.04, 0.0, sobe + 1.33), 0.3, alto=1.4, cai=0.12 + 0.1 * PULO)
+    # amassa e estica o corpo com tudo o que está colado nele (pivô na base do corpo)
+    base = sobe - 0.26
+    bpy.ops.object.empty_add(location=(0, 0, base))
+    piv = bpy.context.object
+    for o in set(bpy.data.objects) - antes:
+        if o is not piv and o.parent is None:
+            o.parent = piv
+            o.matrix_parent_inverse = piv.matrix_world.inverted()
+    for o in [corpo] + [o for o in bpy.data.objects if o.name.startswith("Cylinder")]:
+        if o.parent is None and o not in cenario:
+            o.parent = piv
+            o.matrix_parent_inverse = piv.matrix_world.inverted()
+    piv.scale = (1 + ACHATA * 0.6, 1 + ACHATA * 0.6, 1 - ACHATA)
+    alt_corpo = lambda z: base + (z - base) * (1 - ACHATA)  # noqa: E731
+    for lado in (-1, 1):
+        ombro = Vector((lado * 0.74 * (1 + ACHATA * 0.6), 0.0, alt_corpo(sobe + 0.5)))
+        # braços: de caídos ao lado (0) até o V lá em cima (1)
+        ang = math.radians(-40 + 115 * BRACOS)
+        cot = ombro + Vector((lado * math.cos(ang) * 0.45, -0.06, math.sin(ang) * 0.45))
+        fim = cot + Vector((lado * math.cos(ang + 0.25) * 0.5, -0.06, math.sin(ang + 0.25) * 0.5))
+        tubo(f"braco_{lado}", [ombro, cot, fim], [0.03, 0.03, 0.03], ARAME)
+        luva(f"mao_{lado}", fim + Vector((lado * 0.05, 0, 0.1)), "aberta", 1.0 + 0.5 * BRACOS)
+        quadril = Vector((lado * 0.25, 0, alt_corpo(sobe - 0.2)))
+        pe = Vector((lado * 0.33, 0.0, PISO + 0.08 + PULO * 0.55))
+        meio = (quadril + pe) / 2 + Vector((lado * 0.22 * JOELHO, -0.15 * JOELHO, 0))
+        tubo(f"perna_{lado}", [quadril, meio, pe], [0.03, 0.03, 0.03], ARAME)
+        bolhas(f"bota_{lado}", [("ELLIPSOID", (pe.x + lado * 0.03, pe.y - 0.1, pe.z), 0.17, (0.9, 1.5, 0.55))], BOTA)
+elif POSE == "vitoria":
     olhos_felizes(p, sobe)
     sobrancelhas(p, sobe, (0.06, 0.06), levanta=0.05)
     boca_aberta(p, 0.36, 0.5, 0.34, sobe, sorriso=0.07)
@@ -265,12 +328,15 @@ if POSE == "vitoria":
 kit.luz_estudio()
 kit.mundo("#2A1F3D", 0.25)
 bpy.context.scene.view_settings.exposure = -0.15
-if POSE == "close":
+if SPRITE:
+    # câmera fixa para todos os quadros e sprites (mesmo enquadramento = sprites alinhados)
+    kit.camera(local=(-2.6, -7.4, 2.5), alvo=(0, 0, 1.75), lente=50)
+elif POSE == "close":
     kit.camera(local=(-0.75, -3.3, sobe + 1.05), alvo=(-0.12, -0.3, sobe + 0.72), lente=85, foco=3.15, abertura=4)
 elif POSE == "vitoria":
     kit.camera(local=(-2.6, -7.6, sobe + 0.95), alvo=(0, 0, sobe + 0.35), lente=55, foco=8.0, abertura=6.5)
 else:
     meio = (sobe + 2.4) * 0.47
     kit.camera(local=(-2.6, -7.4, meio + 1.3), alvo=(0, 0, meio), lente=62, foco=7.9, abertura=6.5)
-kit.render(saida, LARG, ALT, AMOSTRAS)
+kit.render(saida, LARG, ALT, AMOSTRAS, transparente=SPRITE)
 print("ok", saida)

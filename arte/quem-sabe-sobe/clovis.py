@@ -38,7 +38,7 @@ bpy.context.object.scale = (40, 14, 1)
 bpy.context.object.data.materials.append(kit.papel("#3B2952", "parede"))
 
 PELE = kit.feltro("#F2A886", "feltro_pele")
-PALETO = kit.lantejoulas("#D6246E", "#F2B53A", "paleto", 80)
+PALETO = kit.lantejoulas("#D6246E", "#F2B53A", "paleto", 30)
 CAMISA = kit.feltro("#FBF8F2", "camisa")
 GRAVATA = kit.feltro("#1FA9B8", "gravata")
 TOPETE = kit.massinha("#2A1A14", "topete")
@@ -67,7 +67,7 @@ pulpito.location = (0, -0.55, 0)
 pulpito.rotation_euler.z = math.radians(22.5)
 pulpito.data.materials.append(kit.madeira_pintada("#57C6D5", "pulpito", desgaste=0.1))
 # faixa dourada e estrela de papel na frente
-bpy.ops.mesh.primitive_torus_add(major_radius=0.79, minor_radius=0.035, location=(0, -0.55, 1.2))
+bpy.ops.mesh.primitive_torus_add(major_radius=0.69, minor_radius=0.045, location=(0, -0.55, 1.31), major_segments=64)
 faixa = bpy.context.object
 faixa.data.materials.append(kit.metal_pintado("#C9A24D", "faixa_dourada"))
 estrela = []
@@ -113,21 +113,22 @@ def placa(nome, pontos, material, esp=0.03, frente=-0.6):
 
 placa("peitilho", [(-0.26, 2.62), (0.26, 2.62), (0.0, 1.85)], CAMISA, 0.03, -0.585)
 for lado in (-1, 1):
-    placa(f"lapela_{lado}", [(lado * 0.27, 2.64), (lado * 0.5, 2.5), (lado * 0.12, 1.8), (lado * 0.02, 1.86)], kit.lantejoulas("#9E1450", "#C9A24D", f"lapela_{lado}", 110), 0.04, -0.61)
+    placa(f"lapela_{lado}", [(lado * 0.27, 2.64), (lado * 0.5, 2.5), (lado * 0.12, 1.8), (lado * 0.02, 1.86)], kit.lantejoulas("#9E1450", "#C9A24D", f"lapela_{lado}", 40), 0.04, -0.61)
 # gravata-borboleta de feltro
 bolhas("gravata", [("ELLIPSOID", (-0.2, -0.64, 2.6), 0.24, (1.0, 0.45, 0.7)),
                    ("ELLIPSOID", (0.2, -0.64, 2.6), 0.24, (1.0, 0.45, 0.7)),
                    ("BALL", (0, -0.68, 2.6), 0.1, None)], GRAVATA, 0.02)
 
 # ---------------------------------------------------------------- cabeça
-CAB = Vector((0.0, -0.08, 3.5))
+CAB = Vector((0.0, -0.08, 3.42))
+antes_da_cabeca = set(bpy.data.objects)
 cabeca = bolhas("cabeca", [
     ("ELLIPSOID", tuple(CAB + Vector((0, 0, 0.12))), 0.7, (1.0, 0.9, 1.05)),     # crânio
     ("ELLIPSOID", tuple(CAB + Vector((0, -0.12, -0.32))), 0.62, (1.25, 0.95, 0.7)),  # queixão de apresentador
     ("BALL", tuple(CAB + Vector((-0.42, -0.25, -0.15))), 0.26, None),              # bochechas
     ("BALL", tuple(CAB + Vector((0.42, -0.25, -0.15))), 0.26, None),
     # pescoço na mesma malha da cabeça (sem emenda), descendo até dentro da gola
-    ("ELLIPSOID", (0, -0.05, 2.8), 0.34, (0.85, 0.85, 1.9)),
+    ("ELLIPSOID", (0, -0.05, 2.82), 0.36, (1.05, 1.0, 1.15)),
 ], PELE, 0.03)
 # boca de boneco aberta: cavidade escura afundada no queixo, língua e dentes de cima
 bolhas("boca", [("ELLIPSOID", tuple(CAB + Vector((0.03, -0.55, -0.36))), 0.42, (1.15, 0.5, 0.55))], ESCURO, 0.02)
@@ -194,6 +195,16 @@ for k, (dx, dz, r) in enumerate(((-0.25, 0.0, 0.2), (0.0, 0.06, 0.24), (0.25, 0.
            CAB + Vector((dx + 0.25, -0.2, 0.88 + dz)), CAB + Vector((dx + 0.3, 0.25, 0.62 + dz))]
     tubo(f"topete_{k}", pts, [r * 0.7, r, r * 0.9, r * 0.5], TOPETE, 8)
 bolhas("cabelo_tras", [("ELLIPSOID", tuple(CAB + Vector((0, 0.08, 0.42))), 0.74, (1.0, 0.95, 0.62))], TOPETE, 0.03)
+
+# cabeça 18% maior: tudo o que foi montado na cabeça fica preso a um pivô no centro dela
+bpy.ops.object.empty_add(location=CAB)
+pivo_cabeca = bpy.context.object
+for o in set(bpy.data.objects) - antes_da_cabeca:
+    if o is not pivo_cabeca and o.parent is None:
+        o.parent = pivo_cabeca
+        o.matrix_parent_inverse = pivo_cabeca.matrix_world.inverted()
+pivo_cabeca.scale = (1.18, 1.18, 1.18)
+pivo_cabeca.location.z -= 0.05
 
 # ---------------------------------------------------------------- braços e mãos
 MAO_PELE = PELE
