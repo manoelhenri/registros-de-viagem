@@ -4,6 +4,21 @@ Diário das etapas: o que foi feito, como foi testado, decisões e pendências. 
 "Teste real" = rodou de verdade (Node, navegador automatizado ou wrangler local). "Simulação" =
 modelo com hipóteses declaradas, não gente jogando.
 
+## 3/12/2026 (noite, 6): boca do Clóvis sincronizada com a fala
+
+- `clovis.py` ganhou bocas trocáveis por `QSS_BOCA`: fechada (linha sorridente), A (aberta e alta,
+  língua e dentes de cima), E (larga e baixa, dentes de cima e de baixo; serve para E e I) e O
+  (redonda; serve para O e U). Quatro renders de 720x900, 48 amostras, ~2 min cada.
+- `som/sincronia.py`: linha do tempo da boca a 12 qps a partir do áudio e do texto. Mede a
+  energia em janelas de 1/12 s; onde há voz, a boca é a da vogal da sílaba que cai ali (sílabas
+  espalhadas em ordem pelos trechos com voz); sem voz, fechada; sílaba longa fecha no último
+  quadro. Aproximado de propósito, como boneco de TV, não dublagem.
+- `som/video_fala.py`: vídeo de teste com quatro falas (abertura, gelo, virada, quase no topo),
+  161 quadros a 12 qps, legenda desenhada por cima, 495 KB.
+- No jogo, a linha do tempo vai num JSON por fala e o navegador troca a boca; as bocas são
+  camadas pequenas sobre o Clóvis parado, não o quadro inteiro (a medir quando o Clóvis virar
+  sprite).
+
 ## 3/12/2026 (noite, 5): voz do Clóvis decidida
 
 - **Decisão do dono: voz Kokoro `pm_santa`** (a primeira voz masculina) para o Clóvis.

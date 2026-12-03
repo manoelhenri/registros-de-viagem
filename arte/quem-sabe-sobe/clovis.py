@@ -130,15 +130,35 @@ cabeca = bolhas("cabeca", [
     # pescoço na mesma malha da cabeça (sem emenda), descendo até dentro da gola
     ("ELLIPSOID", (0, -0.05, 2.82), 0.36, (1.05, 1.0, 1.15)),
 ], PELE, 0.03)
-# boca de boneco aberta: cavidade escura afundada no queixo, língua e dentes de cima
-bolhas("boca", [("ELLIPSOID", tuple(CAB + Vector((0.03, -0.55, -0.36))), 0.42, (1.15, 0.5, 0.55))], ESCURO, 0.02)
-bolhas("lingua", [("ELLIPSOID", tuple(CAB + Vector((0, -0.62, -0.42))), 0.18, (1.1, 0.6, 0.35))], kit.feltro("#E86A7E", "lingua"), 0.015)
-bpy.ops.mesh.primitive_cube_add(location=CAB + Vector((0.03, -0.6, -0.29)))  # na borda de cima da boca
-dentes = bpy.context.object
-dentes.scale = (0.26, 0.04, 0.045)
-bpy.ops.object.transform_apply(scale=True)
-kit.suavizar(dentes, 2, 0.02)
-dentes.data.materials.append(kit.feltro("#FFFDF6", "dentes"))
+# boca trocável (substituição, como no stop-motion): fechada, A, E ou O, escolhida por QSS_BOCA.
+BOCA = os.environ.get("QSS_BOCA", "A")
+LINGUA = kit.feltro("#E86A7E", "lingua")
+DENTE = kit.feltro("#FFFDF6", "dentes")
+
+
+def barra_dentes(z, larg):
+    bpy.ops.mesh.primitive_cube_add(location=CAB + Vector((0.03, -0.6, z)))
+    d = bpy.context.object
+    d.scale = (larg, 0.04, 0.04)
+    bpy.ops.object.transform_apply(scale=True)
+    kit.suavizar(d, 2, 0.02)
+    d.data.materials.append(DENTE)
+
+
+if BOCA == "A":  # aberta e alta: vogal A
+    bolhas("boca", [("ELLIPSOID", tuple(CAB + Vector((0.03, -0.55, -0.36))), 0.42, (1.15, 0.5, 0.55))], ESCURO, 0.02)
+    bolhas("lingua", [("ELLIPSOID", tuple(CAB + Vector((0, -0.62, -0.42))), 0.18, (1.1, 0.6, 0.35))], LINGUA, 0.015)
+    barra_dentes(-0.29, 0.26)
+elif BOCA == "E":  # larga e baixa, dentes de cima e de baixo: E e I
+    bolhas("boca", [("ELLIPSOID", tuple(CAB + Vector((0.03, -0.55, -0.33))), 0.44, (1.3, 0.5, 0.3))], ESCURO, 0.02)
+    barra_dentes(-0.285, 0.3)
+    barra_dentes(-0.375, 0.24)
+elif BOCA == "O":  # redonda: O e U
+    bolhas("boca", [("ELLIPSOID", tuple(CAB + Vector((0.03, -0.56, -0.37))), 0.3, (0.7, 0.5, 0.75))], ESCURO, 0.02)
+    bolhas("lingua", [("ELLIPSOID", tuple(CAB + Vector((0.03, -0.6, -0.45))), 0.1, (1.0, 0.6, 0.4))], LINGUA, 0.012)
+else:  # fechada: só a linha da boca, um pouco sorridente
+    tubo("boca_fechada", [CAB + Vector((-0.3, -0.6, -0.25)), CAB + Vector((0.03, -0.69, -0.33)), CAB + Vector((0.34, -0.6, -0.24))],
+         [0.025, 0.035, 0.025], ESCURO)
 # nariz de bola
 bpy.ops.mesh.primitive_uv_sphere_add(radius=0.2, location=CAB + Vector((0.02, -0.68, 0.02)), segments=48, ring_count=32)
 nariz = bpy.context.object
