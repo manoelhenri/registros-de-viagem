@@ -26,7 +26,7 @@ eleventyComputed:
   <h1>{{ destino.nome }}</h1>
   <div class="post-meta">
     <span>📍 {{ destino.estado }}</span>
-    {% if destino.anos.length %}<span>📅 {{ destino.anos | join(', ') }}</span>{% endif %}
+    {% if destino.anos.length %}<span>📅 {{ destino.anos | anosOrdenados | join(', ') }}</span>{% endif %}
     <span>🧳 {{ viagens.length }} {% if viagens.length == 1 %}viagem registrada{% else %}viagens registradas{% endif %}</span>
     {% if destino.anos.length %}<span>🕓 Última visita: {{ destino.anos | ultimaVisita }}</span>{% endif %}
   </div>

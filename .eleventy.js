@@ -387,6 +387,23 @@ module.exports = function (eleventyConfig) {
           return (anos && anos[anos.length - 1]) || "";
     });
 
+    // Ordena os anos de visita do mais recente para o mais antigo, para a
+    // ordem exibida não depender da ordem digitada no cadastro (ex.: o
+    // Recife estava como ["2024", "2026", "2025"]). Anos numéricos de 4
+    // dígitos vão primeiro, em ordem decrescente; textos não numéricos
+    // (ex.: "várias visitas") vão por último, na ordem original. Lista
+    // vazia, valor ausente ou itens de tipos mistos não quebram o build:
+    // tudo é tratado como texto, a entrada original nunca é alterada e o
+    // resultado é sempre um array novo.
+    eleventyConfig.addFilter("anosOrdenados", (anos) => {
+          if (!Array.isArray(anos)) return [];
+          const itens = anos.map(String);
+          const numericos = itens.filter((a) => /^\d{4}$/.test(a));
+          const textos = itens.filter((a) => !/^\d{4}$/.test(a));
+          numericos.sort((a, b) => Number(b) - Number(a));
+          return [...numericos, ...textos];
+    });
+
     // Destinos recentes de verdade pro quadro de letras giratórias da home
     // (substitui a rota fixa LIS/BSB/FOR/MCO que existia hardcoded no hero).
     // Pega a primeira cidade do campo `cidades` dos posts mais novos

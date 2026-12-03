@@ -26,7 +26,7 @@ eleventyComputed:
   <h1>{{ parque.nome }}</h1>
   <div class="post-meta">
     <span>📍 {{ parque.local }}</span>
-    {% if parque.anos.length %}<span>📅 {{ parque.anos | join(', ') }}</span>{% endif %}
+    {% if parque.anos.length %}<span>📅 {{ parque.anos | anosOrdenados | join(', ') }}</span>{% endif %}
     <span>🧳 {{ viagens.length }} {% if viagens.length == 1 %}viagem registrada{% else %}viagens registradas{% endif %}</span>
     {% if parque.anos.length %}<span>🕓 Última visita: {{ parque.anos | ultimaVisita }}</span>{% endif %}
   </div>
