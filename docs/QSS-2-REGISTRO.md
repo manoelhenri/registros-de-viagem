@@ -4,6 +4,27 @@ Diário das etapas: o que foi feito, como foi testado, decisões e pendências. 
 "Teste real" = rodou de verdade (Node, navegador automatizado ou wrangler local). "Simulação" =
 modelo com hipóteses declaradas, não gente jogando.
 
+## 3/12/2026 (noite, 4): identidade sonora, voz do Clóvis e demonstração do controle
+
+- **Identidade sonora** (`arte/quem-sabe-sobe/som/identidade.py`, numpy, sem gravação nem banco
+  de sons): vinheta de 4,8 s (motivo de quatro notas que sobe, xilofone e pianinho de brinquedo,
+  kazoo, palmas e apito de êmbolo no "Sobe!"), acertou, errou, porta abre, gosma, sobe degrau e
+  vitória. Conferido por espectrograma (sem estalos no fim das notas depois do ajuste, sem
+  saturação); **eu não consigo ouvir**: a avaliação de timbre é do dono.
+- **Voz do Clóvis, prova de conceito** com a mesma fala nos três caminhos, numa página de teste
+  publicada como artefato (modelo em `som/teste-de-som.modelo.html`):
+  - A, pré-renderizada: espeak-ng pt-BR local e gratuito (`som/voz_espeak.py`). Soa robótico. A
+    voz natural gratuita planejada (Piper, voz pt_BR "faber") está no Hugging Face, que a rede
+    deste ambiente bloqueia; liberar `huggingface.co` nas configurações destrava o teste.
+  - B, navegador: `speechSynthesis` pt-BR ao vivo; depende da voz instalada no aparelho.
+  - C, murmúrio: sílabas sintetizadas no ritmo e na entonação da frase, com legenda.
+- **Demonstração do controle no celular**: vídeo de 82 s gravado por navegador automatizado
+  (iPhone 13) no modo `?demo` (`testes/quem-sabe-sobe/video-demo-celular.cjs`): entrada, escolha
+  do personagem, lobby com robôs, voto de porta, carta de sabotagem, pergunta, revelação e um
+  congelamento sofrido. É o controle atual com o protocolo 2; o visual novo do celular ainda não
+  foi feito.
+- Com isso, os 8 itens da primeira entrega visual (complemento 10) foram entregues para avaliação.
+
 ## 3/12/2026 (noite, 3): corredor das portas, pirâmide e teste de animação medido
 
 - **Clóvis v2:** cabeça 18% maior (presa a um pivô), pescoço mais curto e grosso, lantejoulas
