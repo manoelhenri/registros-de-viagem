@@ -49,7 +49,7 @@ O dono decidiu separar as três áreas em subdomínios: **viagens.manoelhenrique
 
 ## Jogos ficam separados do blog
 
-A área `/jogos/` (hoje: o hub em `static-jogos/index.html`, o jogo "Quem é mais?" em `static-jogos/quem-e-mais/`, o quiz de auditório "Valendo!" em `static-jogos/valendo/` (ex-"Noite do Quiz", ver "Valendo! e as salas online", abaixo) e a política de privacidade em `static-jogos/privacidade/`) é um produto à parte, que só divide o domínio e o repositório com o blog. Regras:
+A área `/jogos/` (hoje: o hub em `static-jogos/index.html`, o jogo "Quem é mais?" em `static-jogos/quem-e-mais/`, o quiz de auditório "Valendo!" em `static-jogos/valendo/` (ex-"Noite do Quiz", ver "Valendo! e as salas online", abaixo), o show de perguntas com TV "Quem Sabe, Sobe!" em `static-jogos/quem-sabe-sobe/` (ver a seção dele, abaixo) e a política de privacidade em `static-jogos/privacidade/`) é um produto à parte, que só divide o domínio e o repositório com o blog. Regras:
 
 1. **Nenhuma ligação entre os dois.** O blog não linka para os jogos (menu, rodapé, home, posts, sitemap, feed) e os jogos não linkam para o blog. Não misture os dois em nenhum template.
 2. **Nada do blog dentro dos jogos.** Os jogos são HTML estático autocontido: não usam `base.njk`, `style.css`, `_data/`, filtros do Eleventy nem a identidade visual do blog. Cada jogo tem visual, fontes, ícones, manifest e service worker próprios.
@@ -74,6 +74,17 @@ O Valendo! (quiz de auditório inspirado nos programas de perguntas valendo dinh
 9. **Som:** `som.js` sintetiza trilha e efeitos com a Web Audio API (nada gravado nem de terceiros). Só começa depois do primeiro toque; o botão de som fica guardado em `vl_mudo`.
 10. **Navegação:** toda tela tem o cabeçalho com Voltar, Som e Menu (`cabeca()`); na partida, o som fica no Menu. O Menu tem Como jogar, Som, Início, Sair da sala ou Encerrar partida e Mais jogos. Sair da sala e encerrar a partida pedem confirmação. O botão Voltar do celular volta uma tela dentro do jogo (`voltar()`, `marcarHistorico()` e `popstate`); nunca use `history.replaceState(null, ...)` com a sala aberta, para não perder esse marcador.
 11. **Cartaz do campeão:** a tela final monta uma imagem 1080x1350 no canvas e usa o compartilhamento do aparelho (com arquivo, quando o navegador deixa) ou o download.
+
+## Quem Sabe, Sobe! (TV + celulares)
+
+Show de perguntas para a sala, inspirado nos quizzes de festa com sabotagem (estilo "Conhecimento É Poder"), com personagens, cenário e perguntas originais. Uma tela grande é o palco (`?tv`) e cada celular é o controle (`?sala=ABCD`, endereço do QR code); sem parâmetro, abre a página inicial. Até 6 jogadores, e a TV pode pôr robôs ("+ Robô") para testar ou completar.
+
+1. **Arquivos** (`static-jogos/quem-sabe-sobe/`, HTML estático com módulos JS, sem bundler): `app.js` escolhe a tela; `tv.js` (palco fixo de 1920x1080 escalado para a tela); `celular.js` (página inicial, entrada, controle e sabotagens); `comum.js` (conexão, `esc()`, `por()`, relógio, confete); `som.js` (Web Audio, botão guardado em `qss_mudo`); `personagens.js` (desenhos em SVG); `estilo.css`; `qrcode.js` (biblioteca qrcode-generator 1.4.4, MIT, copiada sem mudanças).
+2. **Regras num lugar só:** `regras.js` (tempos, pontos, nomes, cartas) e `perguntas.js` (10 categorias de 6 perguntas, 6 desafios de ordenar e 24 perguntas relâmpago; a primeira opção é a certa) são importados pelo navegador e pelo servidor. Ao incluir pergunta, confira o fato e mantenha as opções diferentes.
+3. **Servidor:** classe `Palco` em `salas/src/palco.js`, no mesmo Worker `salas-jogos` do Valendo!, rota `wss://salas.manoelhenrique.com/palco/ABCD` (mesma checagem de origem). A TV sorteia um código de 4 consoantes e uma chave só dela (guardados no `sessionStorage`) e cria a sala ao conectar com `criar=1`; código ocupado ou sala apagada, ela cria outra sozinha. Os celulares entram com `papel=jogador&id=` (`qss_id` no `localStorage`) e voltam para a mesma sala se caírem. A sala é a única fonte de verdade e só manda a resposta certa na revelação; durante as portas, as sabotagens ficam em segredo. Sala parada por 2 horas é apagada. Fases: lobby, intro, portas, leitura, resposta, revelacao, placar, desafio (depois das perguntas 3 e 6), piramide e podio.
+4. **Personagens:** 6 jogadores (Seu Jandir, Dona Bibi, Pastelzinho, Capitã Caju, Rainha da Micareta, DJ Brega) e o apresentador Clóvis Holofote, em SVG com grupos animados por CSS nas poses `parado`, `correndo`, `comemorando` e `sabotado`. Para trocar por imagens (por exemplo, geradas por IA), registre em `ARTE` no topo de `personagens.js`; não copie personagens, cenário ou logotipo de jogos existentes.
+5. **Redesenho:** a tela é montada com texto HTML, mas cada região só é trocada quando muda (`por()`), para as animações não recomeçarem e para não apagar o que a pessoa está fazendo (raspar a gosma, digitar o nome). Texto de jogador sempre passa por `esc()`.
+6. **Testar localmente:** `cd salas && npx wrangler dev --port 8787` e sirva `static-jogos/` (por exemplo `python3 -m http.server 8080` dentro dela); em localhost o jogo usa `ws://localhost:8787` sozinho.
 
 ## Receitas ficam separadas do blog
 

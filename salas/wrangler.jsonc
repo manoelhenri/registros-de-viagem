@@ -6,7 +6,15 @@
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
   "routes": [{ "pattern": "salas.manoelhenrique.com", "custom_domain": true }],
-  "durable_objects": { "bindings": [{ "name": "SALA", "class_name": "Sala" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "SALA", "class_name": "Sala" },
+      { "name": "PALCO", "class_name": "Palco" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Sala"] },
+    { "tag": "v2", "new_sqlite_classes": ["Palco"] }
+  ],
   "observability": { "enabled": true }
 }

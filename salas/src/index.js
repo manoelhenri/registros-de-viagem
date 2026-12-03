@@ -1,4 +1,5 @@
-// Servidor das salas online dos jogos (salas.manoelhenrique.com). Hoje atende o Valendo!.
+// Servidor das salas online dos jogos (salas.manoelhenrique.com). Atende o Valendo!
+// (/sala/ABCD, classe Sala, abaixo) e o Quem Sabe, Sobe! (/palco/ABCD, classe Palco, em palco.js).
 // Um Worker da Cloudflare com um Durable Object por sala: cada código de 4 letras é uma
 // sala, que guarda os jogadores e o estado da partida e é a única fonte de verdade
 // (sorteia, marca o tempo e calcula os pontos). Os celulares só mandam ações.
@@ -12,9 +13,18 @@ const SEM_USO_MS = 3 * 60 * 60 * 1000; // sala vazia por 3 h é apagada
 const AVS = AVATARES.map((a) => a[0]);
 const FOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{100,40000}$/; // foto pequena (até ~30 KB) feita no celular
 
+export { Palco } from "./palco.js";
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    const p = url.pathname.match(/^\/palco\/([A-Za-z]{4})$/);
+    if (p) {
+      if (req.headers.get("Upgrade") !== "websocket") return new Response("Use WebSocket", { status: 426 });
+      if (!ORIGENS.test(req.headers.get("Origin") || "")) return new Response("Origem não permitida", { status: 403 });
+      const codigo = p[1].toUpperCase();
+      return env.PALCO.get(env.PALCO.idFromName(codigo)).fetch(new Request(`https://palco/${codigo}${url.search}`, req));
+    }
     const m = url.pathname.match(/^\/sala\/([A-Za-z]{4})$/);
     if (!m) return new Response("Salas dos jogos", { status: url.pathname === "/" ? 200 : 404 });
     if (req.headers.get("Upgrade") !== "websocket") return new Response("Use WebSocket", { status: 426 });
