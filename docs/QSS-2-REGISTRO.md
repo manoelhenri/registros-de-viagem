@@ -4,6 +4,28 @@ Diário das etapas: o que foi feito, como foi testado, decisões e pendências. 
 "Teste real" = rodou de verdade (Node, navegador automatizado ou wrangler local). "Simulação" =
 modelo com hipóteses declaradas, não gente jogando.
 
+## 3/12/2026 (noite, 7): cinco jogadores no estilo B
+
+- Ambiente de trabalho recriado (o anterior foi reciclado): branch `qss-2` recuperada do GitHub e
+  `bpy 5.3.0` reinstalado. Nada se perdeu, porque tudo estava commitado.
+- `arte/quem-sabe-sobe/elenco.py <jandir|bibi|caju|rainha|dj>`: Seu Jandir (alto e magro,
+  barriga, camisa estampada, bigodão, óculos de arame), Dona Bibi (baixa e larga, penteado
+  enorme, flor de plástico, colar e brincos de pérola, batom), Capitã Caju (um caju de peito
+  estufado, quepe de papelão com estrela, capa vermelha, mãos na cintura), Rainha da Micareta
+  (leque de plumas, tiara e top de lantejoulas, saia de franja, dançando) e DJ Brega (topete
+  gigante de massinha, ombreiras, óculos de acrílico rosa, corrente dourada, fone no pescoço).
+  Cada um com a cor de identidade do jogo. Materiais novos no kit: tecido estampado e acrílico.
+- **Descoberta medida:** a superfície visível de uma metaball é 0,575 x o raio (limiar 0,6). A
+  primeira rodada saiu com corpos finos e cabeças soltas por isso; `corpo()` agora compensa e
+  recebe as medidas reais.
+- **Teste de silhueta** (complemento do elenco: "reconhecível só pela sombra"): os seis em preto
+  sobre creme, lado a lado; nenhum se confunde com outro.
+- Renders 720x900, 56 amostras, ~1,5 min cada.
+- Autocrítica: três personagens apontam para cima na pose de apresentação (Jandir, Pastelzinho e
+  DJ); a capa da Caju é uma placa reta; a costura da barra da Bibi aparece solta embaixo; o rosto
+  do DJ é pequeno e simples para o topete que tem. Zeca Foguete e Professora Faísca ainda não
+  foram feitos.
+
 ## 3/12/2026 (noite, 6): boca do Clóvis sincronizada com a fala
 
 - `clovis.py` ganhou bocas trocáveis por `QSS_BOCA`: fechada (linha sorridente), A (aberta e alta,

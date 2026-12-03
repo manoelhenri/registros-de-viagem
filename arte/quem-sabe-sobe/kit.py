@@ -351,3 +351,40 @@ def lantejoulas(cor, cor2=None, nome="lantejoulas", escala=70):
     nt.links.new(vor.outputs["Distance"], soma.inputs[2])
     _relevo(nt, b, soma.outputs[0], 0.5, 0.01)
     return m
+
+
+def tecido_estampado(fundo, motivo, nome="estampa", escala=9):
+    """Tecido de camisa estampada: folhas/flores sorteadas (células de Voronoi) sobre a cor de fundo."""
+    m, nt, b = _novo(nome)
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    vor = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor.inputs["Scale"].default_value = escala
+    vor.inputs["Randomness"].default_value = 0.85
+    nt.links.new(coord.outputs["Object"], vor.inputs["Vector"])
+    forma = nt.nodes.new("ShaderNodeValToRGB")  # mancha arredondada no centro de cada célula
+    forma.color_ramp.elements[0].position = 0.22
+    forma.color_ramp.elements[0].color = (1, 1, 1, 1)
+    forma.color_ramp.elements[1].position = 0.3
+    forma.color_ramp.elements[1].color = (0, 0, 0, 1)
+    nt.links.new(vor.outputs["Distance"], forma.inputs["Fac"])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.inputs[6].default_value = rgb(fundo)
+    mix.inputs[7].default_value = rgb(motivo)
+    nt.links.new(forma.outputs["Color"], mix.inputs[0])
+    nt.links.new(mix.outputs[2], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.92
+    b.inputs["Sheen Weight"].default_value = 0.5
+    trama = _ruido(nt, 500, 4, 0.8)
+    _relevo(nt, b, trama.outputs["Fac"], 0.25, 0.004)
+    return m
+
+
+def acrilico(cor, nome="acrilico"):
+    """Acrílico colorido translúcido (óculos de DJ, joias de plástico)."""
+    m, nt, b = _novo(nome)
+    b.inputs["Base Color"].default_value = rgb(cor)
+    b.inputs["Roughness"].default_value = 0.06
+    b.inputs["Transmission Weight"].default_value = 0.75
+    b.inputs["IOR"].default_value = 1.49
+    return m
