@@ -33,7 +33,8 @@ SPRITE = os.environ.get("QSS_SPRITE") == "1"
 #   entrada  agacha, pula, cai amassando e acena (entrada no camarim)
 #   vitoria  pulinhos com os dois braços para cima (repete)
 #   acertou  soco no ar com um braço (repete)
-#   errou    murcha, braços caídos, balança a cabeça (repete)
+#   errou    murcha, braços caídos, cara triste (repete)
+#   celebra  comemoração própria de cada personagem no pódio (repete)
 ACAO = os.environ.get("QSS_ACAO", "parado")
 T = float(os.environ.get("QSS_T", "0"))
 rnd = random.Random(23)
@@ -72,9 +73,15 @@ METABALL = 1 / 0.575
 def corpo(nome, elementos, material, resolucao=0.03):
     els = [(t, c, r * METABALL if t in ("BALL", "ELLIPSOID") else r, e) for t, c, r, e in elementos]
     return bolhas(nome, els, material, resolucao)
+TRISTE = ACAO == "errou"
+ALEGRE = ACAO in ("acertou", "vitoria", "celebra")
+
+
 def olho(c, r, olhar=(0.12, -0.08), achata=1.0):
     """Olho de boneco: bola branca brilhante, pupila grande achatada e ponto de luz."""
     c = V(c)
+    if TRISTE:  # olha para o chão, pálpebra mais baixa
+        olhar, achata = (olhar[0] * 0.3, -0.35), achata * 0.85
     bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=c, segments=40, ring_count=28)
     o = bpy.context.object
     o.scale = (1, 0.8, achata)
@@ -92,8 +99,15 @@ def olho(c, r, olhar=(0.12, -0.08), achata=1.0):
 
 
 def boca(c, larg, alt, lingua=True, dentes=True):
-    """Boca aberta de boneco: cavidade escura afundada, língua e dentes de cima."""
+    """Boca aberta de boneco: cavidade escura afundada, língua e dentes de cima.
+    Na ação "errou" vira um bico triste (arco para baixo); nas comemorações abre mais."""
     c = V(c)
+    if TRISTE:
+        tubo("boca_triste", [c + V((-larg * 0.75, 0.01, -alt * 0.35)), c + V((0, -0.02, alt * 0.15)), c + V((larg * 0.75, 0.01, -alt * 0.35))],
+             [0.016 + larg * 0.08] * 3, ESCURO)
+        return
+    if ALEGRE:
+        alt *= 1.45
     bolhas("boca", [("ELLIPSOID", tuple(c), larg, (1.0, 0.45, alt / larg))], ESCURO, 0.015)
     if lingua:
         bolhas("lingua", [("ELLIPSOID", tuple(c + V((0, -0.04, -alt * 0.35))), larg * 0.45, (1.0, 0.6, 0.45))], LINGUA, 0.012)
@@ -107,7 +121,15 @@ def boca(c, larg, alt, lingua=True, dentes=True):
 
 
 def sobrancelha(pts, mat, r=(0.03, 0.045, 0.028)):
-    tubo("sobrancelha", [V(p) for p in pts], list(r), mat)
+    pts = [V(p) for p in pts]
+    if TRISTE:  # ponta de dentro sobe, de fora desce: cara de preocupado
+        dentro = 0 if abs(pts[0].x) < abs(pts[-1].x) else -1
+        fora = -1 - dentro
+        pts[dentro] = pts[dentro] + V((0, 0, 0.06))
+        pts[fora] = pts[fora] + V((0, 0, -0.03))
+    elif ALEGRE:
+        pts = [q + V((0, 0, 0.04)) for q in pts]
+    tubo("sobrancelha", pts, list(r), mat)
 
 
 def luva(c, dedos="aberta", abertura=1.0, escala=1.0):
@@ -159,7 +181,65 @@ def pose_do_braco(ombro, cotovelo, mao, dedos, abertura):
             w = _onda((T - 0.7) / 0.3, 1.5)
             return em(0.4, -0.08, 0.3), em(0.42 + 0.15 * w, -0.15, 0.78), "aberta", 1.4
         return em(0.3, -0.05, -0.3), em(0.42, -0.15, -0.55), "aberta", 1.0
+    if ACAO == "celebra":
+        r = celebracao_braco(lado, em)
+        if r:
+            return r
     return V(cotovelo), V(mao), dedos, abertura
+
+
+def celebracao_braco(lado, em):
+    """Braços da comemoração própria de cada personagem (None = mantém a pose de referência)."""
+    w, w2 = _onda(T), _onda(T, 2)
+    if QUEM == "jandir":  # gira no lugar com o punho para cima; a outra mão segue no bigode
+        return (em(0.25, -0.05, 0.4), em(0.3, -0.1, 0.9), "punho", 1.0) if lado > 0 else None
+    if QUEM == "bibi":  # rebolado com as duas mãos abanando lá em cima
+        return em(0.35, -0.05, 0.3), em(0.55 + 0.12 * (w2 if lado > 0 else -w2), -0.12, 0.75), "aberta", 1.4
+    if QUEM == "caju":  # continência de capitã, a outra mão na cintura
+        if lado > 0:
+            return em(0.45, -0.3, 0.3), em(0.12, -0.45, 0.62), "aberta", 0.4
+        return None
+    if QUEM == "rainha":  # samba: braços alternando rápido, um em cima e outro embaixo
+        cima = (w2 > 0) == (lado > 0)
+        return (em(0.35, -0.05, 0.35), em(0.5, -0.1, 0.85), "aberta", 1.3) if cima else (em(0.35, -0.05, -0.1), em(0.55, -0.2, -0.3), "aberta", 1.0)
+    if QUEM == "dj":  # um braço arranha o disco na frente do peito, o outro aponta para o alto
+        if lado > 0:
+            return em(0.35, -0.35, -0.05), em(0.05 + 0.18 * _onda(T, 4), -0.65, 0.0), "aberta", 0.6
+        return em(0.25, -0.05, 0.45), em(0.3, -0.1, 0.95), "aponta", 1.0
+    if QUEM == "zeca":  # decolagem: braços esticados juntos para cima, como um foguete
+        return em(0.3, -0.12, 0.45), em(0.32, -0.18, 1.0), "aponta", 1.0
+    if QUEM == "faisca":  # soco no ar comemorando a descoberta (a outra mão segura a lâmpada)
+        sobe = 0.5 + 0.5 * math.sin(2 * math.pi * T * 2)
+        return em(0.32, -0.1, 0.1 + 0.3 * sobe), em(0.22, -0.2, 0.35 + 0.5 * sobe), "punho", 1.0
+    return None
+
+
+def celebracao_corpo():
+    """Corpo inteiro na comemoração própria: (z, escala_xy, escala_z, giro_y, giro_z)."""
+    w, w2, w4 = _onda(T), _onda(T, 2), _onda(T, 4)
+    if QUEM == "jandir":  # uma volta inteira no lugar, com pulinho
+        return 0.25 * abs(math.sin(math.pi * T)), 1.0, 1.0, 0.0, 2 * math.pi * T
+    if QUEM == "bibi":
+        return 0.05 * abs(w2), 1.0, 1.0, 0.1 * w2, 0.35 * w2
+    if QUEM == "caju":  # estufa o peito
+        estufa = 0.5 + 0.5 * w
+        return 0.0, 1 + 0.08 * estufa, 1 + 0.04 * estufa, 0.0, 0.0
+    if QUEM == "rainha":  # quatro passinhos de samba por volta
+        return 0.18 * abs(w4), 1.0, 1.0, 0.08 * w4, 0.25 * w2
+    if QUEM == "dj":  # balança a cabeça na batida
+        return 0.06 * abs(w4), 1.0, 1 - 0.03 * abs(w4), 0.05 * w4, 0.0
+    if QUEM == "zeca":  # agacha, decola, volta
+        if T < 0.25:
+            u = math.sin(math.pi * T / 0.25 * 0.5)
+            return 0.0, 1 + 0.1 * u, 1 - 0.18 * u, 0.0, 0.0
+        if T < 0.85:
+            u = (T - 0.25) / 0.6
+            return 1.7 * math.sin(math.pi * u), 0.9, 1.15, 0.0, 0.4 * math.sin(2 * math.pi * u)
+        u = math.sin(math.pi * (T - 0.85) / 0.15)
+        return 0.0, 1 + 0.1 * u, 1 - 0.12 * u, 0.0, 0.0
+    if QUEM == "faisca":  # pulinhos de eureca
+        return 0.3 * abs(w2), 1.0, 1 + 0.04 * abs(w2), 0.0, 0.1 * w
+    return 0.0, 1.0, 1.0, 0.0, 0.0
 
 
 def braco(ombro, cotovelo, mao, dedos="aberta", abertura=1.0, raio=0.03, segura=False):
@@ -175,6 +255,8 @@ def corpo_inteiro():
     if ACAO == "vitoria":
         pulo = abs(math.sin(math.pi * 2 * T))
         return 0.35 * pulo, 1 - 0.04 * pulo, 1 + 0.06 * pulo, 0.0, 0.12 * _onda(T)
+    if ACAO == "celebra":
+        return celebracao_corpo()
     if ACAO == "acertou":
         sobe = math.sin(math.pi * T)
         return 0.12 * sobe, 1.0, 1 + 0.04 * sobe, 0.0, 0.0
@@ -186,7 +268,7 @@ def corpo_inteiro():
             return 0.0, 1 + 0.1 * u, 1 - 0.16 * u, 0.0, 0.0
         if T < 0.6:
             u = (T - 0.25) / 0.35
-            return 0.9 * math.sin(math.pi * u), 0.95, 1.1, 0.0, 0.25 * (1 - u)
+            return 1.35 * math.sin(math.pi * u), 0.93, 1.12, 0.0, 0.25 * (1 - u)
         if T < 0.75:
             u = math.sin(math.pi * (T - 0.6) / 0.15)
             return 0.0, 1 + 0.12 * u, 1 - 0.14 * u, 0.0, 0.0
@@ -305,7 +387,12 @@ def bibi():
     corpo("nariz", [("ELLIPSOID", (0, -0.47, 2.07), 0.08, (1, 1, 1))], kit.feltro("#E8A28A", "nariz_bibi"), 0.01)
     boca((0, -0.38, 1.92), 0.13, 0.11, dentes=False)
     for lado in (-1, 1):  # batom: lábios de feltro vermelho em volta
-        tubo("labio", [V((-0.12, -0.45, 1.94 + 0.03 * lado)), V((0, -0.48, 1.94 + 0.07 * lado)), V((0.12, -0.45, 1.94 + 0.03 * lado))], [0.025, 0.035, 0.025], kit.feltro("#C8102E", "batom"))
+        if TRISTE:  # bico triste: os dois lábios em arco para baixo
+            z = 1.92 + 0.025 * lado
+            pts = [V((-0.11, -0.45, z - 0.04)), V((0, -0.48, z + 0.02)), V((0.11, -0.45, z - 0.04))]
+        else:
+            pts = [V((-0.12, -0.45, 1.94 + 0.03 * lado)), V((0, -0.48, 1.94 + 0.07 * lado)), V((0.12, -0.45, 1.94 + 0.03 * lado))]
+        tubo("labio", pts, [0.025, 0.035, 0.025], kit.feltro("#C8102E", "batom"))
     # colar de pérolas
     for k in range(15):
         a = math.pi * (0.15 + 0.7 * k / 14)

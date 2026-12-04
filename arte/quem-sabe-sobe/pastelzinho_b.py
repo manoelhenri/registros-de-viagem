@@ -25,6 +25,11 @@ args = [a for a in sys.argv if not a.endswith(".py")]
 POSE = next((a for a in args if a in ("apresentando", "vitoria", "close", "quadro")), "apresentando")
 SPRITE = os.environ.get("QSS_SPRITE") == "1" or POSE == "quadro"
 T = float(os.environ.get("QSS_T", "0"))
+# Ações do elenco (as mesmas do elenco.py): com QSS_ACAO, o Pastelzinho usa o esqueleto do "quadro"
+# (pulo, amassa, braços e joelho por chaves) com chaves próprias de cada ação.
+ACAO = os.environ.get("QSS_ACAO")
+if ACAO:
+    POSE = "quadro"
 saida = next((a for a in args if a.endswith(".png")), f"/tmp/pastel_b_{POSE}.png")
 numeros = [a for a in args if a.isdigit()]
 AMOSTRAS = int(numeros[0]) if numeros else 64
@@ -166,12 +171,14 @@ def olhos_felizes(pastel, sobe):
         tubo(f"olho_feliz_{lado}", pts, [0.03, 0.04, 0.045, 0.045, 0.045, 0.04, 0.03], escuro)
 
 
-def sobrancelhas(pastel, sobe, alturas=(0.0, 0.08), levanta=0.0):
+def sobrancelhas(pastel, sobe, alturas=(0.0, 0.08), levanta=0.0, triste=False):
     for lado, alt in zip((-1, 1), alturas):
         pts = []
         for t in (0.0, 0.5, 1.0):
             x = lado * (0.12 + 0.3 * t)
             z = 0.9 + alt + levanta + 0.08 * math.sin(math.pi * t) - 0.04 * t
+            if triste:  # ponta de dentro sobe, de fora desce
+                z += 0.08 * (1 - t) - 0.05 * t
             q, nn = pastel.frente(x, z)
             pts.append(q + nn * 0.03 + Vector((0, 0, sobe)))
         tubo(f"sobrancelha_{lado}", pts, [0.035, 0.05, 0.03], MARROM)
@@ -228,6 +235,20 @@ CHAVES = [(0.0, 0.0, 0.0, 0.1, 0.0), (0.17, 0.0, 0.13, 0.0, 0.65), (0.33, 0.28, 
           (0.5, 0.5, -0.04, 1.0, 0.35), (0.67, 0.3, 0.0, 0.9, 0.2), (0.83, 0.0, 0.15, 0.4, 0.75), (1.0, 0.0, 0.0, 0.1, 0.0)]
 
 
+CHAVES_ACAO = {
+    # agacha, pulo alto, cai amassando e abre os braços
+    "entrada": [(0.0, 0.0, 0.0, 0.2, 0.0), (0.22, 0.0, 0.16, 0.0, 0.8), (0.42, 0.8, -0.1, 1.0, 0.1), (0.6, 0.0, 0.16, 0.7, 0.8),
+                (0.75, 0.0, -0.03, 0.55, 0.1), (1.0, 0.0, 0.0, 0.5, 0.0)],
+    "acertou": [(0.0, 0.0, 0.05, 0.3, 0.3), (0.5, 0.2, -0.05, 1.0, 0.1), (1.0, 0.0, 0.05, 0.3, 0.3)],
+    "errou": [(0.0, 0.0, 0.12, 0.0, 0.2), (0.5, 0.0, 0.16, 0.05, 0.25), (1.0, 0.0, 0.12, 0.0, 0.2)],
+    "vitoria": CHAVES,
+    # celebração própria: pula girando no ar, e o chapéu de cozinheiro voa
+    "celebra": [(0.0, 0.0, 0.0, 0.4, 0.0), (0.2, 0.0, 0.15, 0.2, 0.7), (0.5, 0.9, -0.1, 1.0, 0.1), (0.8, 0.0, 0.15, 0.8, 0.7), (1.0, 0.0, 0.0, 0.4, 0.0)],
+}
+if ACAO:
+    CHAVES = CHAVES_ACAO[ACAO]
+
+
 def no_instante(t):
     for a, b in zip(CHAVES, CHAVES[1:]):
         if a[0] <= t <= b[0]:
@@ -237,7 +258,7 @@ def no_instante(t):
     return list(CHAVES[0][1:])
 
 
-PULO, ACHATA, BRACOS, JOELHO = no_instante(T % 1.0) if POSE == "quadro" else (0, 0, 0, 0)
+PULO, ACHATA, BRACOS, JOELHO = no_instante(min(T, 1.0) if ACAO == "entrada" else T % 1.0) if POSE == "quadro" else (0, 0, 0, 0)
 pulo = 0.45 if POSE == "vitoria" else (PULO - ACHATA * 0.35 if POSE == "quadro" else 0.0)
 sobe = PISO + 1.05 + pulo
 corpo = p.malha("pastel_B")
@@ -248,7 +269,13 @@ costura_aba(p, sobe)
 if POSE == "quadro":
     antes = set(bpy.data.objects)
     no_ar = PULO > 0.12
-    if no_ar:
+    if ACAO == "errou":  # cara triste: olha para o chão, sobrancelha de preocupado, boquinha em "o"
+        for nome, x, z in (("olho_e", -0.27, 0.62), ("olho_d", 0.27, 0.62)):
+            o = olho_pintado(nome, p, x, z, 0.17, 0.18, olhar=(0.0, -0.35))
+            o.location.z += sobe
+        sobrancelhas(p, sobe, (0.0, 0.0), levanta=0.0, triste=True)
+        boca_aberta(p, 0.38, 0.16, 0.08, sobe, sorriso=-0.04)
+    elif no_ar or ACAO in ("acertou", "celebra"):
         olhos_felizes(p, sobe)
         sobrancelhas(p, sobe, (0.06, 0.06), levanta=0.05)
         boca_aberta(p, 0.36, 0.5, 0.34, sobe, sorriso=0.07)
@@ -258,7 +285,8 @@ if POSE == "quadro":
             o.location.z += sobe
         sobrancelhas(p, sobe, levanta=-0.04 * ACHATA / 0.15)
         boca_aberta(p, 0.36, 0.42, 0.18 + 0.1 * BRACOS, sobe)
-    chapeu_feltro((0.04, 0.0, sobe + 1.33), 0.3, alto=1.4, cai=0.12 + 0.1 * PULO)
+    voa = 0.9 * PULO if ACAO == "celebra" else 0.0  # na comemoração o chapéu sobe mais que ele
+    chapeu_feltro((0.04, 0.0, sobe + 1.33 + voa), 0.3, alto=1.4, cai=0.12 + 0.1 * PULO)
     # amassa e estica o corpo com tudo o que está colado nele (pivô na base do corpo)
     base = sobe - 0.26
     bpy.ops.object.empty_add(location=(0, 0, base))
@@ -272,6 +300,8 @@ if POSE == "quadro":
             o.parent = piv
             o.matrix_parent_inverse = piv.matrix_world.inverted()
     piv.scale = (1 + ACHATA * 0.6, 1 + ACHATA * 0.6, 1 - ACHATA)
+    if ACAO == "celebra":  # uma volta inteira no ar
+        piv.rotation_euler.z = 2 * math.pi * min(1.0, max(0.0, (T - 0.2) / 0.6))
     alt_corpo = lambda z: base + (z - base) * (1 - ACHATA)  # noqa: E731
     for lado in (-1, 1):
         ombro = Vector((lado * 0.74 * (1 + ACHATA * 0.6), 0.0, alt_corpo(sobe + 0.5)))
@@ -328,7 +358,9 @@ if POSE == "vitoria":
 kit.luz_estudio()
 kit.mundo("#2A1F3D", 0.25)
 bpy.context.scene.view_settings.exposure = -0.15
-if SPRITE:
+if SPRITE and ACAO:  # mesmo quadro das animações do elenco.py, para todos terem a mesma escala
+    kit.camera(local=(-2.4, -9.4, 2.9), alvo=(0, 0, 2.6), lente=58)
+elif SPRITE:
     # câmera fixa para todos os quadros e sprites (mesmo enquadramento = sprites alinhados)
     kit.camera(local=(-2.6, -7.4, 2.5), alvo=(0, 0, 1.75), lente=50)
 elif POSE == "close":

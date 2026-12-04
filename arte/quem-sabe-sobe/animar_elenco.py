@@ -16,8 +16,8 @@ from PIL import Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 QPS = 12
-QUADROS = {"entrada": 18, "vitoria": 12, "acertou": 8, "errou": 12}
-TODOS = ["jandir", "bibi", "caju", "rainha", "dj", "zeca", "faisca"]
+QUADROS = {"entrada": 18, "vitoria": 12, "acertou": 8, "errou": 12, "celebra": 24}
+TODOS = ["jandir", "bibi", "pastelzinho", "caju", "rainha", "dj", "zeca", "faisca"]
 
 pasta = sys.argv[1]
 opcoes = dict(a[2:].split("=", 1) for a in sys.argv[2:] if a.startswith("--"))
@@ -39,7 +39,8 @@ for q in quem:
                 # entrada não repete: vai de 0 a 1; as outras repetem, então o último quadro não repete o primeiro
                 t = i / (n - 1) if acao == "entrada" else i / n
                 amb = dict(os.environ, QSS_SPRITE="1", QSS_ACAO=acao, QSS_T=f"{t:.4f}")
-                r = subprocess.run([sys.executable, os.path.join(AQUI, "elenco.py"), q, arq, amostras, larg, alt],
+                cmd = [os.path.join(AQUI, "pastelzinho_b.py"), "quadro"] if q == "pastelzinho" else [os.path.join(AQUI, "elenco.py"), q]
+                r = subprocess.run([sys.executable] + cmd + [arq, amostras, larg, alt],
                                    env=amb, capture_output=True, text=True)
                 if not os.path.exists(arq):
                     print("ERRO", q, acao, i, r.stdout[-400:], r.stderr[-400:], flush=True)
