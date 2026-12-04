@@ -26,6 +26,10 @@ Aprovado pelo dono ("pode seguir").
 - Cenários: luz ambiente pela metade e exposição -0,3; parede e cortina com mais cor. O chão ainda
   está claro demais.
 - `rolo_elenco.py`: vídeo de conferência com o elenco inteiro, ação por ação.
+- **Camadas do Clóvis medidas:** 4 gestos de 640x800 + bocas de 131x63 px (1,6% da imagem), 168 KB
+  em disco no total. Teste de emenda (gesto "comemora" + boca A de outro render): o recorte não
+  aparece. `som/fala_camadas.py` monta a fala do jeito do jogo (gesto + boca por cima): cinco falas,
+  169 quadros.
 
 ## 4/12/2026 (tarde): animações do elenco, camarim e roteiro de câmera
 
