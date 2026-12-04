@@ -3,8 +3,10 @@
 Uso: python3 arte/quem-sabe-sobe/clovis.py <saida.png> [amostras] [largura] [altura]
 
 Bonecão maior que os jogadores, atrás de um púlpito de madeira pintada: cabeça de feltro com
-queixo largo e boca de boneco, nariz de bola, olhos de pingue-pongue com pálpebra, topete de
-massinha brilhante, paletó de lantejoulas, gravata-borboleta de feltro e microfone de plástico.
+queixo largo e boca de boneco, nariz de bola, olhos de pingue-pongue com pálpebra, careca, bigode
+fino, um canhão de luz de palco como chapéu (o "Holofote"), paletó de veludo xadrez, lenço de
+pescoço e microfone de fio. (v3, 4/12/2026: sem topete, lantejoulas e gravata-borboleta, para não
+somar com o apresentador do jogo de referência.)
 Pose de abertura: "Boa noite, auditório!" (braço aberto, microfone na boca).
 """
 import math
@@ -29,16 +31,19 @@ ALT = int(numeros[2]) if len(numeros) > 2 else 1250
 rnd = random.Random(5)
 kit.limpar()
 
+SPRITE = os.environ.get("QSS_SPRITE") == "1"  # fundo transparente, sem cenário
+
 # ---------------------------------------------------------------- cenário
-bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0))
-bpy.context.object.scale = (40, 40, 1)
-bpy.context.object.data.materials.append(kit.papel("#4A3366", "chao"))
-bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 6, 6), rotation=(math.radians(90), 0, 0))
-bpy.context.object.scale = (40, 14, 1)
-bpy.context.object.data.materials.append(kit.papel("#3B2952", "parede"))
+if not SPRITE:
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0))
+    bpy.context.object.scale = (40, 40, 1)
+    bpy.context.object.data.materials.append(kit.papel("#4A3366", "chao"))
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 6, 6), rotation=(math.radians(90), 0, 0))
+    bpy.context.object.scale = (40, 14, 1)
+    bpy.context.object.data.materials.append(kit.papel("#3B2952", "parede"))
 
 PELE = kit.feltro("#F2A886", "feltro_pele")
-PALETO = kit.lantejoulas("#D6246E", "#F2B53A", "paleto", 30)
+PALETO = kit.xadrez_veludo("#9E1A3A", "#F2B53A", "#3A0D1E", "paleto", 5.0)
 CAMISA = kit.feltro("#FBF8F2", "camisa")
 GRAVATA = kit.feltro("#1FA9B8", "gravata")
 TOPETE = kit.massinha("#2A1A14", "topete")
@@ -113,11 +118,11 @@ def placa(nome, pontos, material, esp=0.03, frente=-0.6):
 
 placa("peitilho", [(-0.26, 2.62), (0.26, 2.62), (0.0, 1.85)], CAMISA, 0.03, -0.585)
 for lado in (-1, 1):
-    placa(f"lapela_{lado}", [(lado * 0.27, 2.64), (lado * 0.5, 2.5), (lado * 0.12, 1.8), (lado * 0.02, 1.86)], kit.lantejoulas("#9E1450", "#C9A24D", f"lapela_{lado}", 40), 0.04, -0.61)
+    placa(f"lapela_{lado}", [(lado * 0.27, 2.64), (lado * 0.5, 2.5), (lado * 0.12, 1.8), (lado * 0.02, 1.86)], kit.feltro("#3A0D1E", f"lapela_{lado}"), 0.04, -0.61)
 # gravata-borboleta de feltro
-bolhas("gravata", [("ELLIPSOID", (-0.2, -0.64, 2.6), 0.24, (1.0, 0.45, 0.7)),
-                   ("ELLIPSOID", (0.2, -0.64, 2.6), 0.24, (1.0, 0.45, 0.7)),
-                   ("BALL", (0, -0.68, 2.6), 0.1, None)], GRAVATA, 0.02)
+# lenço de pescoço estampado, estufado na gola aberta
+bolhas("lenco", [("ELLIPSOID", (0, -0.62, 2.5), 0.3, (0.75, 0.45, 1.0)),
+                 ("ELLIPSOID", (0.04, -0.66, 2.28), 0.22, (0.7, 0.45, 0.9))], kit.tecido_estampado("#FFBE0B", "#E63946", "lenco_clovis", 16), 0.02)
 
 # ---------------------------------------------------------------- cabeça
 CAB = Vector((0.0, -0.08, 3.42))
@@ -209,12 +214,36 @@ for lado, ergue in ((-1, 0.0), (1, 0.08)):
 # orelhas
 for lado in (-1, 1):
     bolhas(f"orelha_{lado}", [("ELLIPSOID", tuple(CAB + Vector((lado * 0.56, 0.02, 0.0))), 0.26, (0.5, 0.75, 1.0))], PELE, 0.02)
-# topete de massinha: três ondas grandes de tubo, penteadas para trás e para a direita
-for k, (dx, dz, r) in enumerate(((-0.25, 0.0, 0.2), (0.0, 0.06, 0.24), (0.25, 0.0, 0.2))):
-    pts = [CAB + Vector((dx - 0.05, -0.38, 0.45 + dz)), CAB + Vector((dx + 0.08, -0.5, 0.78 + dz)),
-           CAB + Vector((dx + 0.25, -0.2, 0.88 + dz)), CAB + Vector((dx + 0.3, 0.25, 0.62 + dz))]
-    tubo(f"topete_{k}", pts, [r * 0.7, r, r * 0.9, r * 0.5], TOPETE, 8)
-bolhas("cabelo_tras", [("ELLIPSOID", tuple(CAB + Vector((0, 0.08, 0.42))), 0.74, (1.0, 0.95, 0.62))], TOPETE, 0.03)
+# bigode fino de galã
+for lado in (-1, 1):
+    tubo(f"bigode_{lado}", [CAB + Vector((lado * 0.03, -0.76, -0.17)), CAB + Vector((lado * 0.17, -0.72, -0.19)), CAB + Vector((lado * 0.3, -0.62, -0.12))],
+         [0.04, 0.035, 0.015], kit.feltro("#2A1A14", "bigode_c"), 5)
+# o "Holofote": canhão de luz de palco usado como chapéu, inclinado para a frente
+PRETO = kit.metal_pintado("#1E1424", "canhao_preto")
+DOURADO = kit.metal_pintado("#C9A24D", "canhao_dourado")
+base_chapeu = CAB + Vector((0.0, 0.05, 0.6))
+bpy.ops.mesh.primitive_cylinder_add(radius=0.3, depth=0.06, location=base_chapeu, vertices=48)
+bpy.context.object.data.materials.append(DOURADO)
+eixo = Vector((0.0, -0.85, 0.52)).normalized()
+centro_lata = base_chapeu + Vector((0, 0, 0.32)) + eixo * 0.05
+bpy.ops.mesh.primitive_cylinder_add(radius=0.27, depth=0.55, location=centro_lata, vertices=48)
+lata = bpy.context.object
+lata.rotation_euler = eixo.to_track_quat("Z", "Y").to_euler()
+kit.suavizar(lata, 1, 0.02)
+lata.data.materials.append(PRETO)
+frente = centro_lata + eixo * 0.28
+bpy.ops.mesh.primitive_torus_add(major_radius=0.27, minor_radius=0.035, location=frente)
+aro = bpy.context.object
+aro.rotation_euler = eixo.to_track_quat("Z", "Y").to_euler()
+aro.data.materials.append(DOURADO)
+bpy.ops.mesh.primitive_cylinder_add(radius=0.25, depth=0.02, location=frente, vertices=48)
+lente = bpy.context.object
+lente.rotation_euler = eixo.to_track_quat("Z", "Y").to_euler()
+lente.data.materials.append(kit.lampada("#FFE6A8", 6.0, "lente_holofote"))
+# alça (garfo) presa nas laterais da lata
+for lado in (-1, 1):
+    tubo(f"garfo_{lado}", [base_chapeu + Vector((lado * 0.22, 0.05, 0.02)), base_chapeu + Vector((lado * 0.33, 0.02, 0.2)), centro_lata + Vector((lado * 0.29, 0, 0))],
+         [0.03] * 3, DOURADO, 4)
 
 # cabeça 18% maior: tudo o que foi montado na cabeça fica preso a um pivô no centro dela
 bpy.ops.object.empty_add(location=CAB)
@@ -253,6 +282,8 @@ mao("mao_mic", (-0.7, -1.02, OMBRO + 0.13), fechada=True)
 mic_base = Vector((-0.72, -1.05, OMBRO + 0.0))
 mic_topo = Vector((-0.5, -1.08, OMBRO + 0.42))  # na altura da boca, de lado: não cobre o rosto
 tubo("mic_cabo", [mic_base, (mic_base + mic_topo) / 2, mic_topo], [0.06, 0.055, 0.05], kit.plastico("#1E1424", "mic_cabo"), 8)
+tubo("mic_fio", [mic_base - (mic_topo - mic_base).normalized() * 0.05, mic_base + Vector((-0.15, -0.1, -0.5)), Vector((-0.6, -0.95, 1.25)), Vector((-0.2, -1.0, 1.45))],
+     [0.018] * 4, kit.plastico("#1E1424", "mic_fio"), 4)
 bpy.ops.mesh.primitive_torus_add(major_radius=0.07, minor_radius=0.02, location=mic_topo)
 anel = bpy.context.object
 anel.rotation_euler = (mic_topo - mic_base).to_track_quat("Z", "Y").to_euler()
@@ -282,5 +313,5 @@ canhao.rotation_euler = (Vector((0, 0, 2.6)) - canhao.location).to_track_quat("-
 kit.mundo("#2A1F3D", 0.25)
 bpy.context.scene.view_settings.exposure = -0.2
 kit.camera(local=(1.6, -7.8, 2.6), alvo=(0.15, -0.3, 2.45), lente=50, foco=7.9, abertura=7)
-kit.render(saida, LARG, ALT, AMOSTRAS)
+kit.render(saida, LARG, ALT, AMOSTRAS, transparente=SPRITE)
 print("ok", saida)

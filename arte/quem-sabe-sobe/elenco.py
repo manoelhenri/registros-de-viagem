@@ -1,6 +1,6 @@
 """Elenco do Quem Sabe, Sobe! no estilo B ("Programa de auditório"): cinco jogadores.
 
-Uso: python3 arte/quem-sabe-sobe/elenco.py <jandir|bibi|caju|rainha|dj> <saida.png> [amostras] [largura] [altura]
+Uso: python3 arte/quem-sabe-sobe/elenco.py <jandir|bibi|caju|rainha|dj|zeca|faisca> <saida.png> [amostras] [largura] [altura]
 Com QSS_SPRITE=1 o fundo sai transparente e sem cenário.
 
 Regras do estilo (docs/QSS-2-ARTE.md): feltro com costura, olhos de boneco, sobrancelhas de
@@ -21,7 +21,7 @@ import kit  # noqa: E402
 from pecas import tubo, bolhas  # noqa: E402
 
 args = [a for a in sys.argv if not a.endswith(".py")]
-QUEM = next((a for a in args if a in ("jandir", "bibi", "caju", "rainha", "dj")), "jandir")
+QUEM = next((a for a in args if a in ("jandir", "bibi", "caju", "rainha", "dj", "zeca", "faisca")), "jandir")
 saida = next((a for a in args if a.endswith(".png")), f"/tmp/{QUEM}.png")
 numeros = [a for a in args if a.isdigit()]
 AMOSTRAS = int(numeros[0]) if numeros else 64
@@ -144,7 +144,7 @@ def costura(pts, cor="#3B2A1A"):
 
 # ---------------------------------------------------------------- Seu Jandir
 def jandir():
-    """Alto e magro, barriga redonda, cabeça pequena, bigodão, óculos de arame. Aponta confiante."""
+    """Alto e magro, barriga redonda, cabeça pequena, bigodão, óculos de arame. Ajeita o bigode, todo prosa."""
     camisa = kit.tecido_estampado("#3A86FF", "#FFD166", "camisa_jandir", 11)
     pele = kit.feltro("#C98B5E", "pele_jandir")
     grisalho = kit.feltro("#D9D4CC", "grisalho")
@@ -176,7 +176,8 @@ def jandir():
     sapato = kit.massinha("#6B3E1F", "sapato_jandir")
     for lado in (-1, 1):
         perna((lado * 0.16, 0, 1.15), (lado * 0.2, -0.02, 0.65), (lado * 0.2, 0, PISO + 0.07), sapato, (0.8, 1.6, 0.5))
-    braco((-0.44, 0, 2.3), (-0.72, -0.1, 2.5), (-0.78, -0.18, 2.98), "aponta")
+    # uma mão torce a ponta do bigode, a outra descansa na barriga
+    braco((-0.44, 0, 2.3), (-0.82, -0.3, 2.45), (-0.42, -0.5, 2.74), "punho")
     braco((0.44, 0, 2.3), (0.72, -0.28, 1.95), (0.32, -0.72, 1.62), "aberta", 0.6)
     return 3.4
 
@@ -186,29 +187,40 @@ def bibi():
     """Baixa e larga, penteado enorme, joias de plástico. Mão na testa: dramática."""
     vestido = kit.feltro("#2DC653", "vestido_bibi")
     pele = kit.feltro("#F2B8A0", "pele_bibi")
-    cabelo = kit.feltro("#B9A7D8", "cabelo_bibi")
+    cabelo = kit.feltro("#C8442B", "cabelo_bibi")
     corpo("corpo", [("ELLIPSOID", (0, 0, 1.05), 0.72, (1.25, 0.95, 1.0)),
                      ("ELLIPSOID", (0, 0, 1.6), 0.5, (1.25, 0.9, 0.6))], vestido, 0.03)
-    costura([(-0.85, -0.25, 0.75), (-0.4, -0.62, 0.62), (0.0, -0.7, 0.6), (0.4, -0.62, 0.62), (0.85, -0.25, 0.75)], "#14612A")
-    # bolinhas do vestido (feltro aplicado)
+    # costura na barra, colada na superfície do vestido
+    pts = []
     for k in range(9):
-        a = rnd.uniform(-1.0, 1.0)
-        z = rnd.uniform(0.75, 1.5)
-        corpo("bolinha", [("ELLIPSOID", (math.sin(a) * 0.75, -math.cos(a) * 0.62, z), 0.07, (1, 0.3, 1))], kit.feltro("#FFFDF6", "bolinha"), 0.012)
+        th = -1.15 + 2.3 * k / 8
+        f = math.sqrt(1 - ((0.68 - 1.05) / 0.72) ** 2) * 1.01
+        pts.append((0.9 * f * math.sin(th), -0.684 * f * math.cos(th), 0.68))
+    costura(pts, "#14612A")
+    # bolinhas do vestido (feltro aplicado), também na superfície
+    for k in range(9):
+        th = rnd.uniform(-1.0, 1.0)
+        z = rnd.uniform(0.75, 1.45)
+        f = math.sqrt(max(0.0, 1 - ((z - 1.05) / 0.72) ** 2))
+        corpo("bolinha", [("ELLIPSOID", (0.9 * f * math.sin(th), -0.69 * f * math.cos(th), z), 0.07, (1, 0.3, 1))], kit.feltro("#FFFDF6", "bolinha"), 0.012)
     corpo("cabeca", [("ELLIPSOID", (0, -0.05, 2.1), 0.45, (1.0, 0.92, 0.95)),
                       ("ELLIPSOID", (0, -0.05, 1.8), 0.2, (1.1, 1.0, 1.0))], pele, 0.02)
-    # penteado enorme: colmeia de metaballs subindo, com cachos na base
-    els = [("ELLIPSOID", (0, 0.22, 2.95), 0.46, (1.0, 0.95, 1.35)), ("BALL", (0.05, 0.25, 3.45), 0.34, None)]
-    for k in range(9):
-        a = k / 9 * 2 * math.pi
-        els.append(("BALL", (math.cos(a) * 0.4, 0.22 + math.sin(a) * 0.26, 2.5 + 0.06 * math.sin(3 * a)), 0.15, None))
-    corpo("penteado", els, cabelo, 0.03)
-    # flor de plástico no penteado
-    rosa = kit.plastico("#FF4FA3", "flor_plastico")
-    for k in range(5):
-        a = k / 5 * 2 * math.pi
-        corpo("petala", [("ELLIPSOID", (0.36 + math.cos(a) * 0.09, -0.12, 3.0 + math.sin(a) * 0.09), 0.08, (1, 0.5, 1))], rosa, 0.01)
-    corpo("miolo", [("BALL", (0.36, -0.17, 3.0), 0.05, None)], kit.plastico("#FFBE0B", "miolo"), 0.01)
+    # recém-saída do salão: cabelo ruivo cheio de bobes, lenço estampado amarrado em cima
+    corpo("cabelo", [("ELLIPSOID", (0, 0.04, 2.42), 0.48, (1.08, 0.98, 0.72))], cabelo, 0.03)
+    lenco = kit.tecido_estampado("#FF4FA3", "#FFF4DF", "lenco_bibi", 14)
+    corpo("lenco", [("ELLIPSOID", (0, 0.12, 2.5), 0.5, (1.08, 0.92, 0.72))], lenco, 0.03)
+    corpo("no_lenco", [("ELLIPSOID", (-0.12, -0.18, 2.86), 0.13, (1.2, 0.6, 0.8)),
+                        ("ELLIPSOID", (0.12, -0.18, 2.86), 0.13, (1.2, 0.6, 0.8)),
+                        ("BALL", (0, -0.2, 2.84), 0.07, None)], lenco, 0.015)
+    cores = ["#1FD1C1", "#FFBE0B", "#9D87D7", "#1FD1C1", "#FFBE0B"]
+    for k in range(5):  # bobes de plástico saindo na frente do lenço
+        x = (k - 2) * 0.17
+        z = 2.5 + 0.06 * (2 - abs(k - 2))
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.065, depth=0.2, location=(x, -0.36 + 0.03 * abs(k - 2), z), vertices=24)
+        bb = bpy.context.object
+        bb.rotation_euler = (0, math.radians(90), math.radians(8 * (k - 2)))
+        kit.suavizar(bb, 1, 0.015)
+        bb.data.materials.append(kit.plastico(cores[k], f"bobe_{k}"))
     for lado in (-1, 1):
         olho((lado * 0.15, -0.36, 2.18), 0.11, (0.0, 0.25), 0.85)  # olhando para o céu: drama
         sobrancelha([(lado * 0.07, -0.42, 2.34), (lado * 0.16, -0.43, 2.4), (lado * 0.26, -0.38, 2.36)], cabelo)
@@ -295,12 +307,14 @@ def caju():
     grade = []
     for j in range(13):
         z = 2.2 - j * 0.12
+        raio = 0.62 + j * 0.04  # abre para baixo
         linha = []
         for i in range(17):
-            t = i / 16
-            x = (t - 0.5) * (1.1 + j * 0.07)
-            y = 0.42 + 0.05 * math.sin(t * 9 + j * 0.5) + j * 0.02 + 0.25 * (t - 0.5) ** 2
-            linha.append(b.verts.new((x + 0.08 * math.sin(j * 0.5), y, z)))
+            fi = -1.3 + 2.6 * i / 16  # envolve as costas de um ombro ao outro
+            dobra = 0.06 * math.sin(fi * 7 + j * 0.3) * (j / 12)
+            x = (raio + dobra) * math.sin(fi) + 0.1 * math.sin(j * 0.45) * (j / 12)  # o vento puxa para o lado
+            y = (raio + dobra) * math.cos(fi) * 0.75 + 0.05
+            linha.append(b.verts.new((x, y, z)))
         grade.append(linha)
     for j in range(12):
         for i in range(16):
@@ -392,7 +406,7 @@ def dj():
         el = bpy.context.object
         el.rotation_euler = (math.radians(90), 0, a + (math.pi / 2 if k % 2 else 0))
         el.data.materials.append(kit.metal_pintado("#E0B84A", "ouro"))
-    corpo("cabeca", [("ELLIPSOID", (0, -0.02, 2.65), 0.4, (0.95, 0.9, 1.05)),
+    corpo("cabeca", [("ELLIPSOID", (0, -0.02, 2.68), 0.47, (0.95, 0.9, 1.05)),
                       ("ELLIPSOID", (0, -0.02, 2.33), 0.17, (1.1, 1, 1.4))], pele, 0.02)
     # topete gigante: três ondas de massinha penteadas para cima e para a frente
     for k, (dx, r) in enumerate(((-0.18, 0.2), (0.0, 0.24), (0.18, 0.2))):
@@ -402,17 +416,17 @@ def dj():
     # óculos de acrílico rosa
     lente = kit.acrilico("#FF4FA3", "oculos_dj")
     for lado in (-1, 1):
-        olho((lado * 0.14, -0.3, 2.7), 0.1, (0.0, -0.05))
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.15, depth=0.04, location=(lado * 0.15, -0.42, 2.71), vertices=6)
+        olho((lado * 0.17, -0.36, 2.74), 0.13, (0.0, -0.05))
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.18, depth=0.04, location=(lado * 0.18, -0.5, 2.75), vertices=6)
         g = bpy.context.object
         g.rotation_euler = (math.radians(90), 0, math.radians(30))
         kit.suavizar(g, 1, 0.01)
         g.data.materials.append(lente)
-    bpy.ops.mesh.primitive_cube_add(location=(0, -0.43, 2.74))
+    bpy.ops.mesh.primitive_cube_add(location=(0, -0.51, 2.78))
     p = bpy.context.object
     p.scale = (0.05, 0.02, 0.02)
     p.data.materials.append(lente)
-    boca((0, -0.33, 2.47), 0.13, 0.08)
+    boca((0, -0.38, 2.44), 0.18, 0.11)
     # fone de plástico vermelho no pescoço
     vermelho = kit.plastico("#E63946", "fone")
     tubo("arco_fone", [V((-0.3, 0.05, 2.25)), V((0, 0.25, 2.18)), V((0.3, 0.05, 2.25))], [0.035] * 3, vermelho)
@@ -426,12 +440,157 @@ def dj():
     for lado in (-1, 1):
         perna((lado * 0.2, 0, 1.0), (lado * 0.28, -0.03, 0.55), (lado * 0.33, 0, PISO + 0.07), sapato, (1.0, 1.6, 0.6), tam=0.18)
     # uma mão para cima com o dedo apontando, a outra "arranhando o disco" no ar
-    braco((-0.95, 0, 2.05), (-1.15, -0.15, 2.45), (-1.0, -0.2, 2.95), "aponta")
-    braco((0.95, 0, 2.05), (1.0, -0.4, 1.7), (0.55, -0.62, 1.68), "aberta", 0.7)
+    # "scratch" no ar: uma mão segura o fone na orelha, a outra arranha um disco invisível
+    braco((-0.95, 0, 2.05), (-1.05, -0.25, 2.4), (-0.52, -0.2, 2.6), "aberta", 0.6)
+    braco((0.95, 0, 2.05), (1.05, -0.5, 1.8), (0.4, -0.75, 1.85), "aberta", 1.2)
     return 3.6
 
 
-altura = {"jandir": jandir, "bibi": bibi, "caju": caju, "rainha": rainha, "dj": dj}[QUEM]()
+# ---------------------------------------------------------------- Zeca Foguete
+def zeca():
+    """Astronauta de fundo de quintal: corpo pequeno, aquário de verdade como capacete (com um
+    peixinho dentro), roupa de papel-alumínio, mangueiras de canudo e foguete de garrafa PET.
+    Flutua desajeitado: inclinado, uma perna no ar, braços abertos se equilibrando."""
+    aluminio = kit.papel_aluminio("roupa_zeca")
+    pele = kit.feltro("#7A4B2E", "pele_zeca")
+    turquesa = kit.plastico("#1FD1C1", "canudo_turquesa")
+    branco = kit.plastico("#FFFDF6", "plastico_branco")
+    corpo("traje", [("ELLIPSOID", (0, 0, 1.05), 0.42, (1.0, 0.85, 1.15)),
+                    ("ELLIPSOID", (0, 0, 0.72), 0.34, (1.05, 0.9, 0.6))], aluminio, 0.025)
+    # fita adesiva prateada nas emendas
+    costura([(-0.38, -0.28, 1.3), (0, -0.4, 1.28), (0.38, -0.28, 1.3)], "#8A8F99")
+    # painel de botões de tampinha no peito
+    for k, cor in enumerate(("#E63946", "#FFBE0B", "#1FD1C1")):
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.055, depth=0.04, location=(-0.12 + k * 0.12, -0.42, 1.08), vertices=24)
+        t = bpy.context.object
+        t.rotation_euler = (math.radians(90), 0, 0)
+        kit.suavizar(t, 1, 0.01)
+        t.data.materials.append(kit.plastico(cor, f"tampinha_{k}"))
+    corpo("cabeca", [("ELLIPSOID", (0, -0.02, 1.78), 0.3, (0.95, 0.92, 1.0))], pele, 0.02)
+    corpo("cabelo", [("ELLIPSOID", (0, 0.05, 1.98), 0.24, (1.1, 0.95, 0.55))], kit.feltro("#1A1020", "cabelo_zeca"), 0.02)
+    for lado in (-1, 1):
+        olho((lado * 0.11, -0.25, 1.83), 0.085, (lado * 0.2, 0.15))  # olhos atrás do peixe
+        sobrancelha([(lado * 0.05, -0.29, 1.95), (lado * 0.11, -0.3, 1.99), (lado * 0.17, -0.27, 1.96)], kit.feltro("#1A1020", "sobr_zeca"), (0.02, 0.028, 0.018))
+    boca((0, -0.27, 1.66), 0.08, 0.07)
+    # o aquário: bola de vidro com gola de plástico e um peixinho nadando lá dentro
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.5, location=(0, -0.02, 1.8), segments=64, ring_count=40)
+    aq = bpy.context.object
+    for f in aq.data.polygons:
+        f.use_smooth = True
+    aq.data.materials.append(kit.vidro())
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.33, minor_radius=0.06, location=(0, -0.02, 1.34))
+    bpy.context.object.data.materials.append(branco)
+    peixe = kit.plastico("#FF7A1A", "peixinho")
+    corpo("peixe", [("ELLIPSOID", (0.24, -0.25, 2.05), 0.07, (1.4, 0.6, 0.9))], peixe, 0.008)
+    corpo("rabo", [("ELLIPSOID", (0.34, -0.22, 2.07), 0.045, (0.5, 0.3, 1.3))], peixe, 0.008)
+    # foguete de garrafa PET nas costas, com aletas de papelão
+    pet = kit.acrilico("#7FD8A8", "garrafa_pet")
+    for lado in (-1, 1):
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.13, depth=0.62, location=(lado * 0.16, 0.42, 1.1), vertices=32)
+        g = bpy.context.object
+        kit.suavizar(g, 2, 0.04)
+        g.data.materials.append(pet)
+        bpy.ops.mesh.primitive_cone_add(radius1=0.13, radius2=0.04, depth=0.2, location=(lado * 0.16, 0.42, 1.5), vertices=32)
+        bpy.context.object.data.materials.append(pet)
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.045, depth=0.06, location=(lado * 0.16, 0.42, 1.62), vertices=16)
+        bpy.context.object.data.materials.append(kit.plastico("#E63946", "tampa_pet"))
+        bpy.ops.mesh.primitive_cube_add(location=(lado * 0.34, 0.44, 0.88))
+        al = bpy.context.object
+        al.scale = (0.1, 0.015, 0.14)
+        al.data.materials.append(kit.papelao())
+    # mangueiras de canudo dobrável do foguete até a gola
+    for lado in (-1, 1):
+        tubo("canudo", [V((lado * 0.16, 0.36, 1.45)), V((lado * 0.42, 0.1, 1.5)), V((lado * 0.38, -0.12, 1.36))], [0.035] * 3, turquesa, 6)
+    bota = kit.plastico("#FFFDF6", "bota_zeca")
+    # flutuando: perna esquerda dobrada para trás, direita esticada
+    perna((-0.13, 0, 0.5), (-0.2, -0.05, 0.32), (-0.2, 0, PISO + 0.07), bota, (1.0, 1.4, 0.8), tam=0.15)
+    tubo("perna", [V((0.13, 0, 0.5)), V((0.3, 0.15, 0.42)), V((0.36, 0.32, 0.6))], [0.03] * 3, ARAME)
+    corpo("bota_no_ar", [("ELLIPSOID", (0.38, 0.38, 0.6), 0.15, (0.8, 1.0, 1.3))], bota, 0.02)
+    braco((-0.36, 0, 1.2), (-0.7, -0.05, 1.3), (-0.95, -0.08, 1.45), "aberta", 1.3)
+    braco((0.36, 0, 1.2), (0.7, -0.05, 1.15), (0.98, -0.1, 1.25), "aberta", 1.3)
+    return 2.5
+
+
+# ---------------------------------------------------------------- Professora Faísca
+def faisca():
+    """Alta, cabelo arrepiado de choque, jaleco comprido, óculos de proteção na testa e uma
+    engenhoca de lata, pilhas e fita crepe que solta faísca. Mão na cintura, orgulhosa."""
+    jaleco = kit.feltro("#F7F4EE", "jaleco")
+    pele = kit.feltro("#E0A47A", "pele_faisca")
+    rosa = kit.feltro("#FF4FA3", "camisa_faisca")
+    corpo("jaleco", [("ELLIPSOID", (0, 0, 1.5), 0.42, (0.95, 0.78, 1.25)),
+                     ("ELLIPSOID", (0, 0, 2.08), 0.4, (1.15, 0.8, 0.5)),
+                     ("ELLIPSOID", (0, 0, 1.02), 0.4, (1.18, 0.92, 0.38))], jaleco, 0.03)
+    corpo("camisa", [("ELLIPSOID", (0, -0.3, 1.9), 0.15, (0.75, 0.3, 1.5))], rosa, 0.02)
+    for lado in (-1, 1):  # lapelas do jaleco abertas em V
+        tubo("lapela", [V((lado * 0.2, -0.3, 2.2)), V((lado * 0.1, -0.36, 1.92)), V((lado * 0.03, -0.38, 1.65))], [0.05, 0.045, 0.02], jaleco, 4)
+    costura([(0.03, -0.38, 1.6), (0.05, -0.42, 1.2), (0.03, -0.38, 0.9)], "#B8B2A6")
+    # bolsos com lápis e chave de fenda
+    for lado in (-1, 1):
+        corpo("bolso", [("ELLIPSOID", (lado * 0.26, -0.36, 1.3), 0.11, (1.0, 0.25, 0.9))], jaleco, 0.015)
+    tubo("lapis", [V((0.23, -0.38, 1.36)), V((0.25, -0.39, 1.54))], [0.02, 0.012], kit.plastico("#FFBE0B", "lapis"), 4)
+    tubo("chave", [V((0.3, -0.38, 1.36)), V((0.32, -0.38, 1.51))], [0.018, 0.012], kit.plastico("#E63946", "cabo_chave"), 4)
+    corpo("cabeca", [("ELLIPSOID", (0, -0.02, 2.62), 0.36, (0.92, 0.9, 1.05)),
+                      ("ELLIPSOID", (0, -0.02, 2.32), 0.14, (1, 1, 1.4))], pele, 0.02)
+    # cabelo arrepiado: mechas de feltro em todas as direções
+    cabelo = kit.feltro("#EDE9F7", "cabelo_faisca")
+    corpo("base_cabelo", [("ELLIPSOID", (0, 0.08, 2.8), 0.36, (1.05, 0.95, 0.65))], cabelo, 0.02)
+    for k in range(17):
+        a = math.radians(-100 + k * 12.5)
+        r = 0.3
+        base = V((math.sin(a) * r * 0.9, 0.08 + rnd.uniform(-0.05, 0.1), 2.78 + math.cos(a) * r * 0.5))
+        dirr = V((math.sin(a), rnd.uniform(-0.2, 0.3), math.cos(a) * 1.2 + 0.2)).normalized()
+        comp = rnd.uniform(0.32, 0.52)
+        ponta = base + dirr * comp
+        meio = (base + ponta) / 2 + V((rnd.uniform(-0.05, 0.05), 0, rnd.uniform(-0.03, 0.05)))
+        tubo("mecha", [base, meio, ponta], [0.08, 0.05, 0.012], cabelo, 5)
+    # óculos de proteção na testa
+    latao = kit.metal_pintado("#C9A24D", "latao")
+    for lado in (-1, 1):
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.1, depth=0.07, location=(lado * 0.12, -0.32, 2.88), vertices=32)
+        o = bpy.context.object
+        o.rotation_euler = (math.radians(70), 0, 0)
+        kit.suavizar(o, 1, 0.01)
+        o.data.materials.append(latao)
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.075, depth=0.02, location=(lado * 0.12, -0.355, 2.9), vertices=32)
+        lente = bpy.context.object
+        lente.rotation_euler = (math.radians(70), 0, 0)
+        lente.data.materials.append(kit.acrilico("#1FD1C1", "lente_faisca"))
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.37, minor_radius=0.025, location=(0, -0.02, 2.86))
+    bpy.context.object.data.materials.append(rosa)
+    for lado in (-1, 1):
+        olho((lado * 0.13, -0.29, 2.66), 0.1, (0.15, 0.05))
+        sobrancelha([(lado * 0.05, -0.34, 2.78), (lado * 0.13, -0.35, 2.81 + 0.03 * lado), (lado * 0.22, -0.31, 2.78)], cabelo, (0.025, 0.035, 0.022))
+    corpo("nariz", [("ELLIPSOID", (0, -0.36, 2.58), 0.07, (0.8, 1.2, 1.0))], kit.feltro("#C98B62", "nariz_faisca"), 0.01)
+    boca((0.02, -0.29, 2.44), 0.12, 0.08)
+    sapato = kit.massinha("#2B2438", "sapato_faisca")
+    for lado in (-1, 1):
+        perna((lado * 0.16, 0, 0.9), (lado * 0.2, -0.03, 0.5), (lado * 0.22, 0, PISO + 0.07), sapato, (0.8, 1.5, 0.5), tam=0.15)
+    # engenhoca: lata com antena, pilhas presas com fita e uma lâmpada soltando faísca
+    mao = V((-0.95, -0.3, 2.35))
+    braco((-0.42, 0, 2.05), (-0.82, -0.15, 2.0), mao, "aberta", 0.6)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.14, depth=0.24, location=mao + V((0, 0, 0.32)), vertices=32)
+    lata = bpy.context.object
+    kit.suavizar(lata, 1, 0.01)
+    lata.data.materials.append(kit.metal_pintado("#B9B4C8", "lata_engenhoca"))
+    for k, cor in enumerate(("#E63946", "#2B2438")):
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.04, depth=0.2, location=mao + V((0.15, -0.04 + k * 0.08, 0.32)), vertices=16)
+        p = bpy.context.object
+        p.data.materials.append(kit.plastico(cor, f"pilha_{k}"))
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.145, depth=0.05, location=mao + V((0, 0, 0.3)), vertices=32)
+    bpy.context.object.data.materials.append(kit.papel("#F2E3B3", "fita_crepe"))
+    tubo("antena", [mao + V((0.03, 0, 0.44)), mao + V((0.12, -0.02, 0.62)), mao + V((0.05, 0, 0.8))], [0.012] * 3, ARAME, 3)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.06, location=mao + V((0.05, 0, 0.84)), segments=16, ring_count=12)
+    bpy.context.object.data.materials.append(kit.lampada("#FFE08A", 25.0, "faisca_luz"))
+    for k in range(6):  # faíscas: estrelinhas de papel em volta da lâmpada
+        a = k / 6 * 2 * math.pi
+        corpo("faisca", [("ELLIPSOID", tuple(mao + V((0.05 + math.cos(a) * 0.17, -0.05, 0.84 + math.sin(a) * 0.17))), 0.025, (1.0, 0.3, 2.2))],
+              kit.lampada("#FFF4B0", 8.0, "faisca_papel"), 0.006)
+    braco((0.42, 0, 2.05), (0.75, 0.05, 1.7), (0.42, -0.22, 1.45), "punho")
+    return 3.3
+
+
+altura = {"jandir": jandir, "bibi": bibi, "caju": caju, "rainha": rainha, "dj": dj, "zeca": zeca, "faisca": faisca}[QUEM]()
 
 kit.luz_estudio()
 kit.mundo("#2A1F3D", 0.25)

@@ -388,3 +388,89 @@ def acrilico(cor, nome="acrilico"):
     b.inputs["Transmission Weight"].default_value = 0.75
     b.inputs["IOR"].default_value = 1.49
     return m
+
+
+def papel_aluminio(nome="aluminio"):
+    """Papel-alumínio amassado: metal claro com vincos irregulares."""
+    m, nt, b = _novo(nome)
+    b.inputs["Base Color"].default_value = rgb("#D8DCE3")
+    b.inputs["Metallic"].default_value = 1.0
+    b.inputs["Roughness"].default_value = 0.22
+    vor = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor.feature = "DISTANCE_TO_EDGE"
+    vor.inputs["Scale"].default_value = 18
+    rug = _ruido(nt, 30, 6, 0.6)
+    soma = nt.nodes.new("ShaderNodeMath")
+    soma.operation = "MULTIPLY_ADD"
+    nt.links.new(rug.outputs["Fac"], soma.inputs[0])
+    soma.inputs[1].default_value = 0.6
+    nt.links.new(vor.outputs["Distance"], soma.inputs[2])
+    _relevo(nt, b, soma.outputs[0], 0.7, 0.02)
+    return m
+
+
+def vidro(cor="#F4FBFF", nome="vidro"):
+    m, nt, b = _novo(nome)
+    b.inputs["Base Color"].default_value = rgb(cor)
+    b.inputs["Roughness"].default_value = 0.02
+    b.inputs["Transmission Weight"].default_value = 1.0
+    b.inputs["IOR"].default_value = 1.45
+    return m
+
+
+def xadrez_veludo(fundo, linha, escuro, nome="xadrez", escala=6.0):
+    """Veludo xadrez (tartan): duas grades de listras cruzadas sobre o fundo, com brilho de veludo."""
+    m, nt, b = _novo(nome)
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    mapa = nt.nodes.new("ShaderNodeMapping")
+    mapa.inputs["Scale"].default_value = (escala, escala, escala)
+    nt.links.new(coord.outputs["Object"], mapa.inputs["Vector"])
+    cor = None
+    for eixo, quem in (("X", 0), ("Z", 1)):
+        onda = nt.nodes.new("ShaderNodeTexWave")
+        onda.wave_type = "BANDS"
+        onda.bands_direction = eixo
+        onda.inputs["Distortion"].default_value = 0.0
+        onda.inputs["Scale"].default_value = 1.0
+        nt.links.new(mapa.outputs["Vector"], onda.inputs["Vector"])
+        cr = nt.nodes.new("ShaderNodeValToRGB")
+        cr.color_ramp.interpolation = "CONSTANT"
+        cr.color_ramp.elements[0].color = (0, 0, 0, 1)
+        cr.color_ramp.elements[1].position = 0.93
+        cr.color_ramp.elements[1].color = (1, 1, 1, 1)
+        nt.links.new(onda.outputs["Fac"], cr.inputs["Fac"])
+        if cor is None:
+            cor = cr
+        else:
+            soma = nt.nodes.new("ShaderNodeMath")
+            soma.operation = "MAXIMUM"
+            nt.links.new(cor.outputs["Color"], soma.inputs[0])
+            nt.links.new(cr.outputs["Color"], soma.inputs[1])
+            cor = soma
+    # listras escuras mais largas defasadas, para o xadrez ter duas cores de linha
+    escura = nt.nodes.new("ShaderNodeTexChecker")
+    escura.inputs["Scale"].default_value = escala * 0.5
+    nt.links.new(coord.outputs["Object"], escura.inputs["Vector"])
+    mix1 = nt.nodes.new("ShaderNodeMix")
+    mix1.data_type = "RGBA"
+    mix1.inputs[6].default_value = rgb(fundo)
+    mix1.inputs[7].default_value = rgb(escuro)
+    nt.links.new(escura.outputs["Fac"], mix1.inputs[0])
+    fator = nt.nodes.new("ShaderNodeMath")
+    fator.operation = "MULTIPLY"
+    fator.inputs[1].default_value = 0.45
+    nt.links.new(escura.outputs["Fac"], fator.inputs[0])
+    nt.links.new(fator.outputs[0], mix1.inputs[0])
+    mix2 = nt.nodes.new("ShaderNodeMix")
+    mix2.data_type = "RGBA"
+    nt.links.new(mix1.outputs[2], mix2.inputs[6])
+    mix2.inputs[7].default_value = rgb(linha)
+    out = cor.outputs[0] if hasattr(cor.outputs[0], "name") else cor.outputs["Color"]
+    nt.links.new(out, mix2.inputs[0])
+    nt.links.new(mix2.outputs[2], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.85
+    b.inputs["Sheen Weight"].default_value = 0.35
+    b.inputs["Sheen Roughness"].default_value = 0.4
+    pelo = _ruido(nt, 600, 4, 0.8)
+    _relevo(nt, b, pelo.outputs["Fac"], 0.2, 0.004)
+    return m
