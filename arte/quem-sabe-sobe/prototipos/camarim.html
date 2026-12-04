@@ -36,18 +36,19 @@ h1{font:800 clamp(28px,4vw,44px)/1.05 "Baloo 2",system-ui,sans-serif;margin:0 0 
 
 <div class="band">
   <h1>Camarim do Quem Sabe, Sobe!</h1>
-  <p class="sub">Escolha até seis personagens: cada um entra no tablado com o pulo dele e diz a frase de apresentação. Os botões embaixo testam as reações da revelação e a vitória em todos de uma vez.</p>
+  <p class="sub">Escolha até seis dos oito personagens: cada um entra no tablado com o pulo dele e diz a frase de apresentação. Os botões embaixo testam as reações da revelação e a vitória em todos de uma vez.</p>
   <div class="palco"><canvas id="tela" width="1920" height="1080" aria-label="Palco do camarim"></canvas></div>
   <div class="elenco" id="elenco" role="group" aria-label="Personagens"></div>
   <div class="barra">
     <button data-acao="acertou">Acertou</button>
     <button data-acao="errou">Errou</button>
     <button data-acao="vitoria">Vitória</button>
+    <button data-acao="celebra">Comemoração própria</button>
     <button data-acao="parado" class="sec">Parado</button>
     <button id="esvaziar" class="sec">Esvaziar camarim</button>
     <span class="medidas" id="medidas">Carregando…</span>
   </div>
-  <p class="nota">Protótipo da 2.0 (branch qss-2). Bonecos renderizados no Blender a 12 quadros por segundo; o palco e os textos andam a 60. Pastelzinho e Clóvis ganham as mesmas ações na próxima leva.</p>
+  <p class="nota">Protótipo da 2.0 (branch qss-2). Bonecos renderizados no Blender a 12 quadros por segundo; o palco e os textos andam a 60. No pódio, só o vencedor faz a comemoração própria; aqui todos fazem para comparar.</p>
 </div>
 
 <script>
@@ -55,13 +56,14 @@ h1{font:800 clamp(28px,4vw,44px)/1.05 "Baloo 2",system-ui,sans-serif;margin:0 0 
 const ELENCO = [
   ["jandir", "Seu Jandir", "#3A86FF", "Respeita o bigode que já viu muita pergunta!"],
   ["bibi", "Dona Bibi", "#2DC653", "Tirar os bobes? Hoje eu ganho de bobe e tudo!"],
+  ["pastelzinho", "Pastelzinho", "#FFBE0B", "Recheado de resposta e sequinho de humildade!"],
   ["caju", "Capitã Caju", "#FB5607", "Tropa, em forma! A Capitã chegou."],
   ["rainha", "Rainha da Micareta", "#E63946", "Abre a roda que a Rainha chegou!"],
   ["dj", "DJ Brega", "#8338EC", "Aumenta o som, que hoje o DJ não erra uma!"],
   ["zeca", "Zeca Foguete", "#00B4D8", "Três, dois, um... já sei a resposta!"],
   ["faisca", "Professora Faísca", "#FF4FA3", "Eureca! Quer dizer... cheguei!"]
 ];
-const QUADROS = { entrada: 18, vitoria: 12, acertou: 8, errou: 12 };
+const QUADROS = { entrada: 18, vitoria: 12, acertou: 8, errou: 12, celebra: 24 };
 const QW = 360, QH = 480, PES = 436; // quadro do sprite e linha dos pés dentro dele
 const VAGAS = 6, ESC = 1.25;
 const tela = document.getElementById("tela"), c = tela.getContext("2d");
@@ -235,7 +237,7 @@ document.querySelectorAll("[data-acao]").forEach(function (b) { b.addEventListen
 document.getElementById("esvaziar").addEventListener("click", function () { palco.length = 0; atualizarBotoes(); });
 
 // abre com três no camarim, para já mostrar o palco em uso
-[0, 3, 5].forEach(function (i, k) { setTimeout(function () { entrar(i); }, 300 + k * 700); });
+[0, 2, 6].forEach(function (i, k) { setTimeout(function () { entrar(i); }, 300 + k * 700); });
 requestAnimationFrame(laco);
 }
 </script>

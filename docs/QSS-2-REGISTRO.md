@@ -4,6 +4,29 @@ Diário das etapas: o que foi feito, como foi testado, decisões e pendências. 
 "Teste real" = rodou de verdade (Node, navegador automatizado ou wrangler local). "Simulação" =
 modelo com hipóteses declaradas, não gente jogando.
 
+## 4/12/2026 (fim de tarde): expressões, comemoração própria, Pastelzinho e gestos do Clóvis
+
+Aprovado pelo dono ("pode seguir").
+
+- **Expressões:** em `errou` o rosto fica triste em todos (olhar para o chão, sobrancelha de
+  preocupado, boca em arco para baixo; a Bibi faz bico com o batom); em `acertou`, `vitoria` e
+  `celebra`, boca mais aberta e sobrancelha erguida.
+- **Pulo da entrada** 50% mais alto.
+- **Comemoração própria** (`celebra`, 24 quadros, 2 s): uma por personagem (ver
+  `docs/QSS-2-CAMERA.md`).
+- **Pastelzinho** entrou nas cinco ações (`pastelzinho_b.py` com `QSS_ACAO`, chaves próprias; na
+  comemoração pula girando e o chapéu voa) e no camarim, com o mesmo enquadramento do elenco.
+- **Clóvis:** quatro gestos do braço livre (`QSS_GESTO`: aceno, aponta, comemora, espanto) e
+  `clovis_camadas.py`, que recorta as bocas como camadas pequenas por cima de qualquer gesto.
+- Nova leva: 8 personagens x 5 ações = 592 quadros (~55 min). **40 folhas = 149,5 MB
+  decodificados** (3,4 MB em disco). Por fase: revelação de 6 jogadores ~23 MB, camarim com os 8 na
+  entrada ~48 MB, pódio ~15 MB. **Regra para o jogo: carregar só as folhas da fase e soltar ao
+  sair** (com tudo carregado de uma vez passaria dos 96 MB).
+- Camarim atualizado (8 personagens, botão de comemoração): 6 folhas, 38,3 MB, interface a 58 qps.
+- Cenários: luz ambiente pela metade e exposição -0,3; parede e cortina com mais cor. O chão ainda
+  está claro demais.
+- `rolo_elenco.py`: vídeo de conferência com o elenco inteiro, ação por ação.
+
 ## 4/12/2026 (tarde): animações do elenco, camarim e roteiro de câmera
 
 Aprovado pelo dono ("Prossiga") depois da escalação.
