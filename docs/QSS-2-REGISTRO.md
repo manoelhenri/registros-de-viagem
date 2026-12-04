@@ -31,6 +31,10 @@ Aprovado pelo dono ("Prossiga") depois da escalação.
 - Corredor e pirâmide mudados para o claro pastel do benchmark (parede lilás, chão creme e rosa,
   céu rosa e lilás).
 - Vozes do Clóvis regeradas (ambiente reciclado; Kokoro reinstalado do GitHub).
+- Clóvis v3 com as quatro bocas novas (720x900, 32 amostras) e vídeo de fala refeito (161 quadros).
+- Corredor e pirâmide claros renderizados (1280x720, 32 amostras). Autocrítica: ficaram lavados,
+  com pouco contraste (parede quase branca, cortina rosa em vez de vermelha); a próxima passada
+  baixa a exposição e satura as portas e a cortina.
 - Autocrítica: o rosto não muda nas reações (quem erra continua sorrindo); o pulo da entrada é
   baixo; ainda falta a celebração própria de cada um e as ações do Pastelzinho e do Clóvis.
 
