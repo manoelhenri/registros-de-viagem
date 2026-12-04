@@ -132,7 +132,7 @@ def cortina(nome, x0, larg, alt, y, material, dobras=7, profundidade=0.08, puxad
 
 
 # ---------------------------------------------------------------- materiais
-PAREDE = kit.madeira_pintada("#4A3366", "parede_tabuas", desgaste=0.04)
+PAREDE = kit.madeira_pintada("#CBB8F2", "parede_tabuas", desgaste=0.04)
 BATENTE = kit.madeira_pintada("#F4EFE6", "batente_creme", desgaste=0.05)
 DOURADO = kit.metal_pintado("#C9A24D", "dourado")
 VELUDO = kit.feltro("#B3123E", "veludo")
@@ -145,7 +145,7 @@ m, nt, b = kit._novo("chao_xadrez")
 chk = nt.nodes.new("ShaderNodeTexChecker")
 chk.inputs["Scale"].default_value = 9
 chk.inputs["Color1"].default_value = kit.rgb("#F4EFE6")
-chk.inputs["Color2"].default_value = kit.rgb("#2B2438")
+chk.inputs["Color2"].default_value = kit.rgb("#F7B8CE")
 nt.links.new(chk.outputs["Color"], b.inputs["Base Color"])
 b.inputs["Roughness"].default_value = 0.42
 risco = kit._ruido(nt, 40, 10, 0.7)
@@ -201,7 +201,7 @@ for lado in (-1, 1):
 cortina("bambinela", 0, 14, 1.0, -1.7, VELUDO, dobras=22, profundidade=0.1).location.z = 5.0
 
 # ---------------------------------------------------------------- luz: estúdio + um canhão em cada porta
-kit.luz_estudio(0.7)
+kit.luz_estudio(1.0)
 for x0 in XS:
     bpy.ops.object.light_add(type="SPOT", location=(x0, -5.5, 6.0))
     sp = bpy.context.object
@@ -210,8 +210,9 @@ for x0 in XS:
     sp.data.spot_blend = 0.35
     sp.data.color = (1.0, 0.9, 0.75)
     sp.rotation_euler = (Vector((x0, PAREDE_Y, 1.6)) - sp.location).to_track_quat("-Z", "Y").to_euler()
-kit.mundo("#1E1530", 0.15)
-bpy.context.scene.view_settings.exposure = -0.3
+# claro e pastel, como no benchmark (4/12/2026): nada do roxo escuro da primeira versão
+kit.mundo("#F6EEFF", 0.9)
+bpy.context.scene.view_settings.exposure = 0.0
 cam = kit.camera(local=(0, -10.5, 2.3), alvo=(0, 0, 2.45), lente=30, foco=10.5, abertura=11)
 kit.render(saida, LARG, ALT, AMOSTRAS)
 

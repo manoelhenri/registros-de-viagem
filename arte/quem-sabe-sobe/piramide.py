@@ -44,12 +44,12 @@ grad = nt.nodes.new("ShaderNodeTexGradient")
 sep = nt.nodes.new("ShaderNodeSeparateXYZ")
 nt.links.new(coord.outputs["Generated"], sep.inputs["Vector"])
 rampa = nt.nodes.new("ShaderNodeValToRGB")
-rampa.color_ramp.elements[0].color = kit.rgb("#F2A65A")
+rampa.color_ramp.elements[0].color = kit.rgb("#FFD6E4")
 rampa.color_ramp.elements[0].position = 0.05
-rampa.color_ramp.elements[1].color = kit.rgb("#2B2A6B")
+rampa.color_ramp.elements[1].color = kit.rgb("#BFB2F2")
 rampa.color_ramp.elements[1].position = 0.75
 mid = rampa.color_ramp.elements.new(0.35)
-mid.color = kit.rgb("#C2567A")
+mid.color = kit.rgb("#F2C4E6")
 pincel = kit._ruido(nt, 3, 6, 0.6)
 soma = nt.nodes.new("ShaderNodeMath")
 soma.operation = "MULTIPLY_ADD"
@@ -98,7 +98,7 @@ for cx, cy, cz, esc in ((-7.5, 9.5, 5.2, 1.3), (7.8, 9.2, 6.4, 1.1), (-4.0, 10.5
 bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0))
 chao = bpy.context.object
 chao.scale = (40, 30, 1)
-chao.data.materials.append(kit.madeira_pintada("#2B2438", "chao_palco", desgaste=0.02))
+chao.data.materials.append(kit.madeira_pintada("#F2DCB8", "chao_palco", desgaste=0.02))
 
 # ---------------------------------------------------------------- degraus
 degraus = []
@@ -155,7 +155,7 @@ brilho.data.energy = 120
 brilho.data.color = (1.0, 0.85, 0.5)
 
 # ---------------------------------------------------------------- luz e câmera
-kit.luz_estudio(0.9)
+kit.luz_estudio(1.0)
 for x in (-6, 6):
     bpy.ops.object.light_add(type="SPOT", location=(x, -6, 7))
     sp = bpy.context.object
@@ -164,8 +164,8 @@ for x in (-6, 6):
     sp.data.spot_blend = 0.5
     sp.data.color = (1.0, 0.85, 0.7)
     sp.rotation_euler = (Vector((0, 3, 2)) - sp.location).to_track_quat("-Z", "Y").to_euler()
-kit.mundo("#1E1530", 0.2)
-bpy.context.scene.view_settings.exposure = -0.25
+kit.mundo("#F6EEFF", 0.9)
+bpy.context.scene.view_settings.exposure = 0.0
 # câmera acima da base: o piso de cada degrau precisa aparecer (é onde os bonecos ficam)
 cam = kit.camera(local=(0, -10.5, 4.4), alvo=(0, 3.4, 2.75), lente=36, foco=13, abertura=11)
 kit.render(saida, LARG, ALT, AMOSTRAS)

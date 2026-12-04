@@ -28,6 +28,14 @@ AMOSTRAS = int(numeros[0]) if numeros else 64
 LARG = int(numeros[1]) if len(numeros) > 1 else 1000
 ALT = int(numeros[2]) if len(numeros) > 2 else 1250
 SPRITE = os.environ.get("QSS_SPRITE") == "1"
+# Animação: QSS_ACAO escolhe o movimento e QSS_T (0 a 1) o instante dele.
+#   parado   pose de referência de cada um
+#   entrada  agacha, pula, cai amassando e acena (entrada no camarim)
+#   vitoria  pulinhos com os dois braços para cima (repete)
+#   acertou  soco no ar com um braço (repete)
+#   errou    murcha, braços caídos, balança a cabeça (repete)
+ACAO = os.environ.get("QSS_ACAO", "parado")
+T = float(os.environ.get("QSS_T", "0"))
 rnd = random.Random(23)
 kit.limpar()
 V = Vector
@@ -118,9 +126,72 @@ def luva(c, dedos="aberta", abertura=1.0, escala=1.0):
     return bolhas("luva", els, LUVA, 0.018)
 
 
-def braco(ombro, cotovelo, mao, dedos="aberta", abertura=1.0, raio=0.03):
+def _onda(t, vezes=1.0):
+    return math.sin(2 * math.pi * t * vezes)
+
+
+def pose_do_braco(ombro, cotovelo, mao, dedos, abertura):
+    """Troca a pose de referência do braço pela da ação. O lado sai do sinal do ombro (x)."""
+    o = V(ombro)
+    lado = 1 if o.x >= 0 else -1
+    tam = ((V(cotovelo) - o).length + (V(mao) - V(cotovelo)).length) / 1.05
+
+    def em(dx, dy, dz):
+        return o + V((lado * dx, dy, dz)) * tam
+
+    if ACAO == "vitoria":
+        w = _onda(T + (0.25 if lado > 0 else 0))
+        return em(0.28, -0.05, 0.38), em(0.42 + 0.08 * w, -0.12, 0.85), "punho", 1.0
+    if ACAO == "acertou":
+        if lado > 0:  # soco no ar
+            sobe = 0.5 + 0.5 * math.sin(math.pi * T)
+            return em(0.32, -0.1, 0.1 + 0.3 * sobe), em(0.22, -0.2, 0.35 + 0.5 * sobe), "punho", 1.0
+        return em(0.35, -0.05, -0.15), em(0.3, -0.25, -0.35), "punho", 1.0
+    if ACAO == "errou":
+        balanca = 0.05 * _onda(T)
+        return em(0.22, 0.02, -0.4), em(0.3 + balanca, -0.06, -0.78), "aberta", 0.4
+    if ACAO == "entrada":
+        if T < 0.25:  # agachado, braços para trás
+            return em(0.3, 0.15, -0.25), em(0.45, 0.35, -0.45), "aberta", 1.2
+        if T < 0.7:  # no ar, braços para cima
+            return em(0.3, -0.05, 0.4), em(0.5, -0.1, 0.85), "aberta", 1.4
+        if lado > 0:  # aceno
+            w = _onda((T - 0.7) / 0.3, 1.5)
+            return em(0.4, -0.08, 0.3), em(0.42 + 0.15 * w, -0.15, 0.78), "aberta", 1.4
+        return em(0.3, -0.05, -0.3), em(0.42, -0.15, -0.55), "aberta", 1.0
+    return V(cotovelo), V(mao), dedos, abertura
+
+
+def braco(ombro, cotovelo, mao, dedos="aberta", abertura=1.0, raio=0.03, segura=False):
+    """Braço de arame com luva. `segura=True` mantém a pose de referência (a mão está segurando algo)."""
+    if not segura:
+        cotovelo, mao, dedos, abertura = pose_do_braco(ombro, cotovelo, mao, dedos, abertura)
     tubo("braco", [V(ombro), V(cotovelo), V(mao)], [raio] * 3, ARAME)
     return luva(V(mao) + V((0, 0, 0.08)), dedos, abertura)
+
+
+def corpo_inteiro():
+    """Pulo, amassa-e-estica e balanço do corpo todo na ação escolhida: (z, escala_xy, escala_z, giro_y, giro_z)."""
+    if ACAO == "vitoria":
+        pulo = abs(math.sin(math.pi * 2 * T))
+        return 0.35 * pulo, 1 - 0.04 * pulo, 1 + 0.06 * pulo, 0.0, 0.12 * _onda(T)
+    if ACAO == "acertou":
+        sobe = math.sin(math.pi * T)
+        return 0.12 * sobe, 1.0, 1 + 0.04 * sobe, 0.0, 0.0
+    if ACAO == "errou":
+        return 0.0, 1.04, 0.92, 0.06 * _onda(T, 2), 0.0
+    if ACAO == "entrada":
+        if T < 0.25:
+            u = math.sin(math.pi * T / 0.25 * 0.5)
+            return 0.0, 1 + 0.1 * u, 1 - 0.16 * u, 0.0, 0.0
+        if T < 0.6:
+            u = (T - 0.25) / 0.35
+            return 0.9 * math.sin(math.pi * u), 0.95, 1.1, 0.0, 0.25 * (1 - u)
+        if T < 0.75:
+            u = math.sin(math.pi * (T - 0.6) / 0.15)
+            return 0.0, 1 + 0.12 * u, 1 - 0.14 * u, 0.0, 0.0
+        return 0.0, 1.0, 1.0, 0.0, 0.0
+    return 0.0, 1.0, 1.0, 0.0, 0.0
 
 
 def perna(quadril, joelho, pe, sapato_mat, sapato=(0.9, 1.5, 0.55), raio=0.03, tam=0.17):
@@ -244,7 +315,7 @@ def bibi():
     for lado in (-1, 1):
         perna((lado * 0.3, 0, 0.45), (lado * 0.34, -0.03, 0.3), (lado * 0.35, 0, PISO + 0.07), sapato, (0.9, 1.3, 0.55), tam=0.15)
     # mão direita na testa, esquerda aberta para o lado (desmaio fingido)
-    braco((-0.75, 0, 1.55), (-0.85, -0.45, 2.05), (-0.3, -0.62, 2.32), "aberta", 0.5)
+    braco((-0.75, 0, 1.55), (-1.12, -0.1, 1.35), (-0.92, -0.38, 1.12), "punho")  # mão na cintura
     braco((0.75, 0, 1.55), (1.15, -0.1, 1.75), (1.45, -0.15, 2.05), "aberta", 1.4)
     return 3.7
 
@@ -441,7 +512,7 @@ def dj():
         perna((lado * 0.2, 0, 1.0), (lado * 0.28, -0.03, 0.55), (lado * 0.33, 0, PISO + 0.07), sapato, (1.0, 1.6, 0.6), tam=0.18)
     # uma mão para cima com o dedo apontando, a outra "arranhando o disco" no ar
     # "scratch" no ar: uma mão segura o fone na orelha, a outra arranha um disco invisível
-    braco((-0.95, 0, 2.05), (-1.05, -0.25, 2.4), (-0.52, -0.2, 2.6), "aberta", 0.6)
+    braco((-0.95, 0, 2.05), (-1.25, -0.25, 2.0), (-1.4, -0.62, 2.12), "aponta")  # aponta para quem está na sala
     braco((0.95, 0, 2.05), (1.05, -0.5, 1.8), (0.4, -0.75, 1.85), "aberta", 1.2)
     return 3.6
 
@@ -568,7 +639,7 @@ def faisca():
         perna((lado * 0.16, 0, 0.9), (lado * 0.2, -0.03, 0.5), (lado * 0.22, 0, PISO + 0.07), sapato, (0.8, 1.5, 0.5), tam=0.15)
     # engenhoca: lata com antena, pilhas presas com fita e uma lâmpada soltando faísca
     mao = V((-0.95, -0.3, 2.35))
-    braco((-0.42, 0, 2.05), (-0.82, -0.15, 2.0), mao, "aberta", 0.6)
+    braco((-0.42, 0, 2.05), (-0.82, -0.15, 2.0), mao, "aberta", 0.6, segura=True)
     bpy.ops.mesh.primitive_cylinder_add(radius=0.14, depth=0.24, location=mao + V((0, 0, 0.32)), vertices=32)
     lata = bpy.context.object
     kit.suavizar(lata, 1, 0.01)
@@ -590,12 +661,28 @@ def faisca():
     return 3.3
 
 
+antes = set(bpy.data.objects)
 altura = {"jandir": jandir, "bibi": bibi, "caju": caju, "rainha": rainha, "dj": dj, "zeca": zeca, "faisca": faisca}[QUEM]()
+# o corpo inteiro fica preso a um pivô no chão, que pula, amassa e balança conforme a ação
+bpy.ops.object.empty_add(location=(0, 0, PISO))
+pivo = bpy.context.object
+for o in set(bpy.data.objects) - antes:
+    if o is not pivo and o.parent is None:
+        o.parent = pivo
+        o.matrix_parent_inverse = pivo.matrix_world.inverted()
+z, sxy, sz, gy, gz = corpo_inteiro()
+pivo.location.z += z
+# o Zeca foi modelado pequeno demais perto dos outros (escalação de 4/12): cresce 25% inteiro
+tamanho = {"zeca": 1.25}.get(QUEM, 1.0)
+pivo.scale = (sxy * tamanho, sxy * tamanho, sz * tamanho)
+pivo.rotation_euler = (0, gy, gz)
 
 kit.luz_estudio()
 kit.mundo("#2A1F3D", 0.25)
 bpy.context.scene.view_settings.exposure = -0.15
-if SPRITE:
+if SPRITE and ACAO != "parado":  # quadro fixo com folga para o pulo e os braços para cima
+    kit.camera(local=(-2.4, -9.4, 2.9), alvo=(0, 0, 2.6), lente=58)
+elif SPRITE:
     kit.camera(local=(-2.6, -7.4, 2.5), alvo=(0, 0, 1.75), lente=50)
 else:
     meio = altura * 0.5

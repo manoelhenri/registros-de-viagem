@@ -1,0 +1,241 @@
+<title>Camarim QSS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: bastidor de programa de auditório, festivo
+   IDEA o camarim do Quem Sabe, Sobe!: espelho de lâmpadas, cortina e um tablado por vaga
+   PICTURE o palco de 16:9 desenhado no canvas, com os bonecos animados a 12 qps
+   COLOUR parede lilás para rosa, chão creme, dourado de purpurina, vinho da cortina
+   TYPE Baloo 2 (letreiro) + Nunito
+   LAYOUT palco em largura total no topo; abaixo, a fileira de personagens e os botões de teste */
+:root{color-scheme:light;--bg:#2a1830;--ink:#fff4df;--ouro:#e8b84a;--vinho:#7a1530;--card:#3b2244;--linha:#5c3a66}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:20px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto}
+h1{font:800 clamp(28px,4vw,44px)/1.05 "Baloo 2",system-ui,sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+.sub{margin:0 0 14px;opacity:.85;max-width:70ch}
+.palco{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 0 0 3px var(--ouro)}
+.palco canvas{position:absolute;inset:0;width:100%;height:100%}
+.elenco{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:16px}
+.pers{appearance:none;border:2px solid var(--linha);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 6px 10px;cursor:pointer;font:700 14px/1.2 Nunito,sans-serif;display:grid;gap:6px;justify-items:center}
+.pers img{width:84px;height:96px;object-fit:contain}
+.pers:hover,.pers:focus-visible{border-color:var(--ouro);outline:none;transform:translateY(-2px)}
+.pers[aria-pressed=true]{background:var(--vinho);border-color:var(--ouro)}
+.pers .cor{width:28px;height:6px;border-radius:3px}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.barra button{appearance:none;border:0;border-radius:999px;padding:10px 16px;font:700 15px Nunito,sans-serif;background:var(--ouro);color:#2a1830;cursor:pointer;min-height:44px}
+.barra button.sec{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--linha)}
+.barra button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.medidas{margin-left:auto;font-size:14px;opacity:.85;font-variant-numeric:tabular-nums}
+.nota{font-size:14px;opacity:.75;margin-top:12px}
+@media(max-width:600px){.medidas{margin-left:0;width:100%}}
+</style>
+
+<div class="band">
+  <h1>Camarim do Quem Sabe, Sobe!</h1>
+  <p class="sub">Escolha até seis personagens: cada um entra no tablado com o pulo dele e diz a frase de apresentação. Os botões embaixo testam as reações da revelação e a vitória em todos de uma vez.</p>
+  <div class="palco"><canvas id="tela" width="1920" height="1080" aria-label="Palco do camarim"></canvas></div>
+  <div class="elenco" id="elenco" role="group" aria-label="Personagens"></div>
+  <div class="barra">
+    <button data-acao="acertou">Acertou</button>
+    <button data-acao="errou">Errou</button>
+    <button data-acao="vitoria">Vitória</button>
+    <button data-acao="parado" class="sec">Parado</button>
+    <button id="esvaziar" class="sec">Esvaziar camarim</button>
+    <span class="medidas" id="medidas">Carregando…</span>
+  </div>
+  <p class="nota">Protótipo da 2.0 (branch qss-2). Bonecos renderizados no Blender a 12 quadros por segundo; o palco e os textos andam a 60. Pastelzinho e Clóvis ganham as mesmas ações na próxima leva.</p>
+</div>
+
+<script>
+{
+const ELENCO = [
+  ["jandir", "Seu Jandir", "#3A86FF", "Respeita o bigode que já viu muita pergunta!"],
+  ["bibi", "Dona Bibi", "#2DC653", "Tirar os bobes? Hoje eu ganho de bobe e tudo!"],
+  ["caju", "Capitã Caju", "#FB5607", "Tropa, em forma! A Capitã chegou."],
+  ["rainha", "Rainha da Micareta", "#E63946", "Abre a roda que a Rainha chegou!"],
+  ["dj", "DJ Brega", "#8338EC", "Aumenta o som, que hoje o DJ não erra uma!"],
+  ["zeca", "Zeca Foguete", "#00B4D8", "Três, dois, um... já sei a resposta!"],
+  ["faisca", "Professora Faísca", "#FF4FA3", "Eureca! Quer dizer... cheguei!"]
+];
+const QUADROS = { entrada: 18, vitoria: 12, acertou: 8, errou: 12 };
+const QW = 360, QH = 480, PES = 436; // quadro do sprite e linha dos pés dentro dele
+const VAGAS = 6, ESC = 0.92;
+const tela = document.getElementById("tela"), c = tela.getContext("2d");
+const folhas = {}; // "quem-acao" -> {img, pronta}
+let INDICE = {}; // recorte de cada folha dentro do quadro inteiro (folhas.json, gerado pelo animar_elenco.py)
+fetch("sprites/folhas.json").then(function (r) { return r.json(); }).then(function (j) { INDICE = j; }).catch(function () {});
+const palco = []; // {quem, nome, frase, acao, quadro, desde, balao}
+let qpsUi = 0, contaUi = 0, marcaUi = performance.now();
+
+function folha(quem, acao) {
+  const k = quem + "-" + acao;
+  if (!folhas[k]) {
+    const img = new Image();
+    folhas[k] = { img: img, pronta: false, quadros: QUADROS[acao] };
+    img.onload = function () { folhas[k].pronta = true; medir(); };
+    img.src = "sprites/" + k + ".webp";
+  }
+  return folhas[k];
+}
+
+function medir() {
+  let bytes = 0, n = 0;
+  for (const k in folhas) if (folhas[k].pronta) { bytes += folhas[k].img.naturalWidth * folhas[k].img.naturalHeight * 4; n++; }
+  document.getElementById("medidas").textContent = n + " folhas na memória · " + (bytes / 1048576).toFixed(1) + " MB decodificados · interface " + qpsUi + " qps";
+}
+
+// ---- cenário (desenhado uma vez num canvas fora da tela)
+const fundo = document.createElement("canvas"); fundo.width = 1920; fundo.height = 1080;
+(function cenario() {
+  const g = fundo.getContext("2d");
+  let s = 11; const rnd = function () { s = s * 16807 % 2147483647; return s / 2147483647; };
+  let gr = g.createLinearGradient(0, 0, 0, 820); gr.addColorStop(0, "#cfc4f5"); gr.addColorStop(1, "#ffd6e4");
+  g.fillStyle = gr; g.fillRect(0, 0, 1920, 820);
+  for (let i = 0; i < 700; i++) { g.fillStyle = "rgba(232,184,74," + (0.25 + rnd() * 0.5) + ")"; g.beginPath(); g.arc(rnd() * 1920, rnd() * 800, 1 + rnd() * 2.5, 0, 7); g.fill(); }
+  // espelho de camarim com lâmpadas
+  const ex = 560, ey = 70, ew = 800, eh = 380;
+  g.fillStyle = "#e8b84a"; g.beginPath(); g.roundRect(ex - 34, ey - 34, ew + 68, eh + 68, 30); g.fill();
+  gr = g.createLinearGradient(ex, ey, ex + ew, ey + eh); gr.addColorStop(0, "#f4f1ff"); gr.addColorStop(0.5, "#d9e4f5"); gr.addColorStop(1, "#f7eaf2");
+  g.fillStyle = gr; g.beginPath(); g.roundRect(ex, ey, ew, eh, 16); g.fill();
+  g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.moveTo(ex + 80, ey); g.lineTo(ex + 200, ey); g.lineTo(ex + 60, ey + eh); g.lineTo(ex - 60 + 80, ey + eh); g.fill();
+  for (let i = 0; i <= 10; i++) for (const y of [ey - 17, ey + eh + 17]) lampada(g, ex + i * ew / 10, y);
+  for (let i = 1; i < 5; i++) for (const x of [ex - 17, ex + ew + 17]) lampada(g, x, ey + i * eh / 5);
+  g.font = "800 64px 'Baloo 2', sans-serif"; g.textAlign = "center"; g.fillStyle = "#7a1530";
+  g.fillText("CAMARIM", 960, ey + eh / 2 + 22);
+  // cortinas
+  for (const lado of [0, 1]) {
+    for (let i = 0; i < 6; i++) {
+      const x = lado ? 1920 - 260 + i * 44 : i * 44;
+      gr = g.createLinearGradient(x, 0, x + 44, 0); gr.addColorStop(0, "#5a0f24"); gr.addColorStop(0.5, "#a3203f"); gr.addColorStop(1, "#5a0f24");
+      g.fillStyle = gr; g.fillRect(x, 0, 46, 820);
+    }
+  }
+  // chão e tablados
+  gr = g.createLinearGradient(0, 820, 0, 1080); gr.addColorStop(0, "#fff0d6"); gr.addColorStop(1, "#f2dcb8");
+  g.fillStyle = gr; g.fillRect(0, 820, 1920, 260);
+  g.fillStyle = "#d6aa4a"; g.fillRect(0, 812, 1920, 12);
+  for (let v = 0; v < VAGAS; v++) {
+    const x = vagaX(v);
+    g.fillStyle = "rgba(120,80,60,.25)"; g.beginPath(); g.ellipse(x, 968, 132, 26, 0, 0, 7); g.fill();
+    g.fillStyle = "#3fa9b8"; g.beginPath(); g.ellipse(x, 956, 128, 30, 0, 0, 7); g.fill();
+    g.fillStyle = "#57c6d5"; g.beginPath(); g.ellipse(x, 946, 128, 30, 0, 0, 7); g.fill();
+  }
+})();
+function lampada(g, x, y) {
+  g.fillStyle = "rgba(255,236,160,.45)"; g.beginPath(); g.arc(x, y, 16, 0, 7); g.fill();
+  g.fillStyle = "#fff3c4"; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill();
+}
+function vagaX(v) { return 260 + v * 280; }
+
+// ---- personagens no palco
+function entrar(i) {
+  const p = ELENCO[i];
+  const ja = palco.findIndex(function (x) { return x.quem === p[0]; });
+  if (ja >= 0) { palco.splice(ja, 1); atualizarBotoes(); return; }
+  if (palco.length >= VAGAS) { avisar("Camarim cheio: são seis vagas."); return; }
+  folha(p[0], "entrada");
+  palco.push({ quem: p[0], nome: p[1], cor: p[2], frase: p[3], acao: "entrada", desde: performance.now(), balao: 0 });
+  atualizarBotoes();
+}
+let aviso = null;
+function avisar(t) { aviso = { t: t, ate: performance.now() + 2200 }; }
+
+function todos(acao) {
+  const agora = performance.now();
+  palco.forEach(function (p, k) { if (acao !== "parado") folha(p.quem, acao); p.acao = acao; p.desde = agora + k * 90; });
+}
+
+function quadroDe(p, agora) {
+  if (p.acao === "parado") return { f: folha(p.quem, "entrada"), q: 17, k: p.quem + "-entrada" };
+  const f = folha(p.quem, p.acao);
+  const n = QUADROS[p.acao], q = Math.max(0, Math.floor((agora - p.desde) / (1000 / 12)));
+  if (p.acao === "entrada") {
+    if (q >= n - 1) { p.acao = "parado"; p.balao = agora; }
+    return { f: f, q: Math.min(q, n - 1), k: p.quem + "-entrada" };
+  }
+  return { f: f, q: q % n, k: p.quem + "-" + p.acao };
+}
+
+function desenhar(agora) {
+  c.drawImage(fundo, 0, 0);
+  palco.forEach(function (p, v) {
+    const x = vagaX(v), r = quadroDe(p, agora);
+    const respira = p.acao === "parado" ? 1 + 0.012 * Math.sin(agora / 420 + v) : 1;
+    const m = INDICE[r.k];
+    if (r.f.pronta && m) {
+      const w = m.w * ESC, h = m.h * ESC * respira;
+      c.drawImage(r.f.img, r.q * m.w, 0, m.w, m.h, x - (QW / 2 - m.x) * ESC, 946 - (PES - m.y) * ESC * respira, w, h);
+    } else {
+      c.fillStyle = "rgba(255,255,255,.5)"; c.beginPath(); c.arc(x, 820, 30 + 8 * Math.sin(agora / 150), 0, 7); c.fill();
+    }
+    // placa com o nome
+    c.font = "800 30px 'Baloo 2', sans-serif"; c.textAlign = "center";
+    const tw = c.measureText(p.nome).width + 36;
+    c.fillStyle = "#fff8ea"; c.beginPath(); c.roundRect(x - tw / 2, 1000, tw, 50, 14); c.fill();
+    c.fillStyle = p.cor; c.fillRect(x - tw / 2 + 14, 1040, tw - 28, 4);
+    c.fillStyle = "#2a1830"; c.fillText(p.nome, x, 1034);
+    if (p.balao && agora - p.balao < 2800) balao(x, p.frase, Math.min(1, (agora - p.balao) / 160));
+  });
+  if (!palco.length) {
+    c.font = "800 46px 'Baloo 2', sans-serif"; c.textAlign = "center"; c.fillStyle = "#7a1530";
+    c.fillText("Escolha um personagem para entrar no camarim", 960, 700);
+  }
+  if (aviso && agora < aviso.ate) {
+    c.font = "800 40px 'Baloo 2', sans-serif"; c.textAlign = "center";
+    const w = c.measureText(aviso.t).width + 60;
+    c.fillStyle = "#7a1530"; c.beginPath(); c.roundRect(960 - w / 2, 520, w, 76, 38); c.fill();
+    c.fillStyle = "#fff4df"; c.fillText(aviso.t, 960, 572);
+  }
+}
+
+function balao(x, texto, s) {
+  c.save(); c.translate(x, 360); c.scale(s, s);
+  c.font = "700 28px Nunito, sans-serif";
+  const palavras = texto.split(" "), linhas = []; let l = "";
+  palavras.forEach(function (w) { const t = l ? l + " " + w : w; if (c.measureText(t).width > 300 && l) { linhas.push(l); l = w; } else l = t; });
+  linhas.push(l);
+  const w = 340, h = linhas.length * 36 + 30;
+  c.fillStyle = "#ffffff"; c.beginPath(); c.roundRect(-w / 2, -h, w, h, 22); c.fill();
+  c.beginPath(); c.moveTo(-14, -2); c.lineTo(14, -2); c.lineTo(0, 26); c.fill();
+  c.fillStyle = "#2a1830"; c.textAlign = "center";
+  linhas.forEach(function (t, i) { c.fillText(t, 0, -h + 44 + i * 36); });
+  c.restore();
+}
+
+function laco(agora) {
+  desenhar(agora);
+  contaUi++;
+  if (agora - marcaUi > 1000) { qpsUi = contaUi; contaUi = 0; marcaUi = agora; medir(); }
+  requestAnimationFrame(laco);
+}
+
+// ---- interface
+const lista = document.getElementById("elenco");
+lista.innerHTML = ELENCO.map(function (p, i) {
+  return '<button class="pers" data-i="' + i + '" aria-pressed="false"><img src="sprites/miniatura-' + p[0] + '.png" alt=""><span>' + p[1] + '</span><span class="cor" style="background:' + p[2] + '"></span></button>';
+}).join("");
+lista.addEventListener("click", function (e) { const b = e.target.closest(".pers"); if (b) entrar(+b.dataset.i); });
+lista.addEventListener("keydown", function (e) {
+  const bs = Array.prototype.slice.call(lista.querySelectorAll(".pers")), i = bs.indexOf(document.activeElement);
+  if (i < 0) return;
+  if (e.key === "ArrowRight") { bs[(i + 1) % bs.length].focus(); e.preventDefault(); }
+  if (e.key === "ArrowLeft") { bs[(i - 1 + bs.length) % bs.length].focus(); e.preventDefault(); }
+});
+function atualizarBotoes() {
+  lista.querySelectorAll(".pers").forEach(function (b) {
+    const q = ELENCO[+b.dataset.i][0];
+    b.setAttribute("aria-pressed", palco.some(function (p) { return p.quem === q; }) ? "true" : "false");
+  });
+}
+document.querySelectorAll("[data-acao]").forEach(function (b) { b.addEventListener("click", function () { todos(b.dataset.acao); }); });
+document.getElementById("esvaziar").addEventListener("click", function () { palco.length = 0; atualizarBotoes(); });
+
+// abre com três no camarim, para já mostrar o palco em uso
+[0, 3, 5].forEach(function (i, k) { setTimeout(function () { entrar(i); }, 300 + k * 700); });
+requestAnimationFrame(laco);
+}
+</script>
