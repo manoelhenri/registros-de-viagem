@@ -63,7 +63,7 @@ const ELENCO = [
 ];
 const QUADROS = { entrada: 18, vitoria: 12, acertou: 8, errou: 12 };
 const QW = 360, QH = 480, PES = 436; // quadro do sprite e linha dos pés dentro dele
-const VAGAS = 6, ESC = 0.92;
+const VAGAS = 6, ESC = 1.25;
 const tela = document.getElementById("tela"), c = tela.getContext("2d");
 const folhas = {}; // "quem-acao" -> {img, pronta}
 let INDICE = {}; // recorte de cada folha dentro do quadro inteiro (folhas.json, gerado pelo animar_elenco.py)
@@ -178,7 +178,7 @@ function desenhar(agora) {
     c.fillStyle = "#fff8ea"; c.beginPath(); c.roundRect(x - tw / 2, 1000, tw, 50, 14); c.fill();
     c.fillStyle = p.cor; c.fillRect(x - tw / 2 + 14, 1040, tw - 28, 4);
     c.fillStyle = "#2a1830"; c.fillText(p.nome, x, 1034);
-    if (p.balao && agora - p.balao < 2800) balao(x, p.frase, Math.min(1, (agora - p.balao) / 160));
+    if (p.balao && agora - p.balao < 2800) balao(x, v % 2 ? 230 : 330, p.frase, Math.min(1, (agora - p.balao) / 160));
   });
   if (!palco.length) {
     c.font = "800 46px 'Baloo 2', sans-serif"; c.textAlign = "center"; c.fillStyle = "#7a1530";
@@ -192,17 +192,17 @@ function desenhar(agora) {
   }
 }
 
-function balao(x, texto, s) {
-  c.save(); c.translate(x, 360); c.scale(s, s);
-  c.font = "700 28px Nunito, sans-serif";
+function balao(x, y, texto, s) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.font = "700 26px Nunito, sans-serif";
   const palavras = texto.split(" "), linhas = []; let l = "";
-  palavras.forEach(function (w) { const t = l ? l + " " + w : w; if (c.measureText(t).width > 300 && l) { linhas.push(l); l = w; } else l = t; });
+  palavras.forEach(function (w) { const t = l ? l + " " + w : w; if (c.measureText(t).width > 220 && l) { linhas.push(l); l = w; } else l = t; });
   linhas.push(l);
-  const w = 340, h = linhas.length * 36 + 30;
+  const w = 260, h = linhas.length * 34 + 30;
   c.fillStyle = "#ffffff"; c.beginPath(); c.roundRect(-w / 2, -h, w, h, 22); c.fill();
   c.beginPath(); c.moveTo(-14, -2); c.lineTo(14, -2); c.lineTo(0, 26); c.fill();
   c.fillStyle = "#2a1830"; c.textAlign = "center";
-  linhas.forEach(function (t, i) { c.fillText(t, 0, -h + 44 + i * 36); });
+  linhas.forEach(function (t, i) { c.fillText(t, 0, -h + 42 + i * 34); });
   c.restore();
 }
 

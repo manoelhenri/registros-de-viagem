@@ -4,6 +4,36 @@ Diário das etapas: o que foi feito, como foi testado, decisões e pendências. 
 "Teste real" = rodou de verdade (Node, navegador automatizado ou wrangler local). "Simulação" =
 modelo com hipóteses declaradas, não gente jogando.
 
+## 4/12/2026 (tarde): animações do elenco, camarim e roteiro de câmera
+
+Aprovado pelo dono ("Prossiga") depois da escalação.
+
+- **Ações animadas** em `elenco.py` (`QSS_ACAO` + `QSS_T`): `entrada` (agacha, pula, cai
+  amassando e acena), `acertou` (soco no ar), `errou` (murcha, braços caídos, balança) e `vitoria`
+  (pulinhos com os braços para cima). Os braços trocam de pose pela ação (calculada a partir do
+  ombro e do tamanho do braço de cada um); o corpo inteiro pula, amassa e balança por um pivô no
+  chão. A mão que segura objeto (lâmpada da Faísca) fica parada (`segura=True`).
+- Poses paradas corrigidas: Bibi com a mão na cintura e DJ apontando para a sala (eram quatro com a
+  mão na cabeça); Zeca 25% maior.
+- `animar_elenco.py`: 7 personagens x 4 ações = 350 quadros a 12 qps, 360x480, 16 amostras,
+  **~4 s por quadro** (24 min no total, CPU de 2 núcleos). Monta uma folha WebP por ação, recortada
+  pela união das caixas de todos os quadros, e `folhas.json` com o recorte de cada uma.
+- **Medição real de memória:** as 28 folhas somam **80,6 MB decodificados** (2,1 MB em disco);
+  sem o recorte seriam 242 MB. Mesmo com tudo carregado, cabe no limite de 96 MB da TV; carregando
+  só as ações da fase, uma sala de 6 fica em ~20 a 35 MB.
+- `prototipos/camarim.html`: protótipo do camarim (palco 1920x1080 no canvas, espelho com lâmpadas,
+  cortina, seis tablados): escolher entra com `entrada` e frase própria; botões testam as reações
+  em todos. Medido no Chromium do ambiente: 6 folhas, 21,7 MB, interface a 53 qps em máquina sem
+  GPU. Publicado como página privada para o dono testar. Usa `roundRect` (Chromium 99+): quando
+  for para o jogo, trocar por caminho desenhado à mão por causa das TVs.
+- `docs/QSS-2-CAMERA.md`: roteiro de câmera e reações de cada fase, ligado a eventos reais do
+  servidor (`revelacao.respostas`, `ataques`, posições).
+- Corredor e pirâmide mudados para o claro pastel do benchmark (parede lilás, chão creme e rosa,
+  céu rosa e lilás).
+- Vozes do Clóvis regeradas (ambiente reciclado; Kokoro reinstalado do GitHub).
+- Autocrítica: o rosto não muda nas reações (quem erra continua sorrindo); o pulo da entrada é
+  baixo; ainda falta a celebração própria de cada um e as ações do Pastelzinho e do Clóvis.
+
 ## 4/12/2026: Clóvis v3, elenco completo e escalação clara
 
 - **Decisões do dono sobre originalidade** (depois do benchmark com as capturas reais): Clóvis
