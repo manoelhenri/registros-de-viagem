@@ -4,6 +4,26 @@ Diário das etapas: o que foi feito, como foi testado, decisões e pendências. 
 "Teste real" = rodou de verdade (Node, navegador automatizado ou wrangler local). "Simulação" =
 modelo com hipóteses declaradas, não gente jogando.
 
+## 4/12/2026: Clóvis v3, elenco completo e escalação clara
+
+- **Decisões do dono sobre originalidade** (depois do benchmark com as capturas reais): Clóvis
+  "Holofote na cabeça", Dona Bibi "Bobes e lenço", Zeca continua astronauta com desenho bem
+  diferente do deles.
+- `clovis.py` v3: careca, bigode fino, canhão de luz de palco como chapéu (lata preta, aro e garfo
+  dourados, lente acesa), paletó de veludo xadrez (`kit.xadrez_veludo`), lenço de pescoço
+  estampado e microfone de fio. Saíram topete, lantejoulas e gravata-borboleta. Ganhou
+  `QSS_SPRITE=1`. As quatro bocas e o vídeo de fala ainda são da v2: refazer junto com a animação.
+- `elenco.py`: Bibi de bobes coloridos e lenço, Zeca Foguete (capacete de aquário, roupa de papel
+  alumínio, botões de bala) e Professora Faísca (cabelo espetado, jaleco, óculos de solda,
+  lâmpada com faíscas); correções de pose do Jandir e do DJ, capa enrolada da Caju.
+- `escalacao.py`: junta os sprites transparentes num fundo claro (lilás para rosa, chão creme,
+  purpurina e lâmpadas douradas), como pede o benchmark, e gera o teste de silhueta. Nove
+  personagens (sete jogadores, Pastelzinho e Clóvis), 32 amostras, ~1,5 min por sprite.
+- **Silhueta:** os nove se distinguem só pela sombra.
+- Autocrítica: quatro personagens põem a mão na cabeça na pose parada (Jandir, Bibi, Rainha e DJ),
+  o que fica repetitivo lado a lado; o Zeca está pequeno perto dos outros; o paletó do Clóvis saiu
+  mais vermelho que vinho. Nada disso é animação ainda: são poses de referência.
+
 ## 3/12/2026 (noite, 7): cinco jogadores no estilo B
 
 - Ambiente de trabalho recriado (o anterior foi reciclado): branch `qss-2` recuperada do GitHub e

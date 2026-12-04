@@ -14,8 +14,8 @@ from PIL import Image, ImageDraw, ImageFilter
 
 pasta, saida = sys.argv[1], sys.argv[2]
 silhueta = sys.argv[3] if len(sys.argv) > 3 else None
-ORDEM = ["jandir", "bibi", "caju", "clovis", "rainha", "dj", "zeca", "faisca"]
-W, H = 2400, 1100
+ORDEM = ["jandir", "bibi", "pastelzinho", "caju", "clovis", "rainha", "dj", "zeca", "faisca"]
+W, H = 2600, 1100
 CHAO = 900
 rnd = random.Random(7)
 
@@ -55,7 +55,7 @@ fundo = Image.alpha_composite(fundo.convert("RGBA"), brilho)
 
 # escala comum: o mais alto ocupa 78% da altura até o chão
 alto = max(s.height for _, s in sprites)
-escala = (CHAO - 40) * 0.92 / alto
+escala = (CHAO - 40) * 0.82 / alto
 larguras = [int(s.width * escala) for _, s in sprites]
 folga = (W - sum(larguras)) / (len(sprites) + 1)
 x = folga
