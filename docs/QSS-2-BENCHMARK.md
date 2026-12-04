@@ -3,25 +3,52 @@
 Material de estudo. Nenhuma imagem, som, nome ou personagem dos jogos de referência entra no
 nosso jogo. As fontes ficam linkadas; nada é copiado para o repositório.
 
-## Situação das capturas (honestidade primeiro)
+## Capturas reais analisadas (4/12/2026)
 
-O complemento 2 pede **capturas reais** analisadas tela a tela. Até 3/12/2026 **ainda não
-consegui ver as imagens**:
+O dono enviou 12 capturas (loja, divulgação e telas do jogo) e dois trailers oficiais em 1080p
+(Saber é Poder, PS4, 69 s; Knowledge is Power: Decades, 56 s). Analisei quadro a quadro (um
+quadro a cada 2,5 s nos trailers, mais quadros cheios nos momentos de jogo). **Nada disso entra no
+repositório nem no jogo**: o arquivo guarda só a análise, com o tempo do trailer de onde ela veio.
 
-- O ambiente de trabalho na nuvem só acessa uma lista fechada de sites, e a ferramenta de busca
-  de imagens mostra os resultados para você, mas não me devolve os pixels para analisar.
-- O navegador do app no seu computador recusou a PlayStation Store e o Worthplaying com erro de
-  certificado (`ERR_CERT_AUTHORITY_INVALID`). Isso costuma ser filtro de rede corporativa; não
-  tentei contornar.
+### O que as imagens mostram e muda o nosso plano
 
-O que está abaixo vem de **texto de análises e da Wikipedia**, com a fonte de cada ponto. As
-colunas "Ver na captura" listam o que a análise visual precisa confirmar. Caminhos para
-completar (você escolhe):
+1. **Luz e cor: claro, saturado e brilhante.** O palco é pastel (rosa, lilás, turquesa, amarelo)
+   com purpurina dourada em todo lugar, luz alta e profundidade de campo curta. Os nossos cenários
+   (corredor, pirâmide, elenco) estão escuros, num roxo de estúdio noturno. **Correção:** clarear
+   tudo, chão claro, parede pastel, purpurina dourada nas molduras.
+2. **Cada tema tem uma sala de uma cor só** (sala verde de arcos e ameias, sala amarela, sala azul
+   de prateleiras), feita de formas simples e gigantes (trailer PS4, 0:10 a 0:25). Isso dá
+   variedade sem modelar um cenário por pergunta. **Para o nosso:** uma "sala" por família de
+   temas, cada uma numa cor da paleta e com um material do kit (papelão, feltro, madeira).
+3. **Pergunta vista de cima, com os bonecos andando até a resposta.** As quatro alternativas são
+   placas creme com moldura dourada no chão; cada boneco caminha até a placa que o jogador escolheu
+   (0:22). É o momento mais "programa de TV" do jogo. **Para o nosso:** placas no chão e os
+   bonecos indo até elas na revelação (a escolha continua secreta até lá).
+4. **Pergunta com imagem** (foto num caminhão de cenário, 0:25). Fica como modo futuro.
+5. **Pódio do jogador = moldura de foto** com lâmpadas, nome em cima e pontos embaixo (capturas
+   211219 e 211231), e o boneco ao lado.
+6. **Placar = pilhas de moedas** subindo atrás de medalhões com a foto do jogador (211145). O
+   nosso placar de moedas já vai nessa direção; falta virar objeto 3D com pilhas reais.
+7. **Abertura:** o apresentador sai de uma porta espiral cercada de lâmpadas (0:05). A
+   espiral é marca deles: **não usar espiral**. A nossa porta de entrada precisa de outro desenho.
+8. **Final e pódio:** vencedor em cima de um cilindro vermelho de purpurina, os outros em volta,
+   confete e o logotipo atrás (0:58).
+9. **Textos de interface** em placas creme com moldura de purpurina dourada e letras arredondadas;
+   pergunta em branco no alto da tela, sem caixa.
+10. **Controle no celular:** telas chapadas, coloridas, com botões grandes e pouco texto.
 
-1. Você manda prints ou fotos da TV (se tiver o jogo) ou um link de vídeo de partida inteira, e eu
-   analiso quadro a quadro.
-2. Abrir o navegador do app numa rede sem filtro (em casa) e eu capturo as páginas das lojas e
-   análises.
+### Riscos de parecer cópia (a decidir com o dono)
+
+- **Clóvis:** o apresentador deles tem topete grande, paletó brilhante, gravata-borboleta e
+  sorrisão. O nosso Clóvis v2 junta topete, paletó de lantejoulas e gravata-borboleta: soma
+  demais com o deles, mesmo sendo um clichê de apresentador.
+- **Dona Bibi:** a personagem deles com turbante roxo enorme e vestido dourado (Julia) lembra o
+  penteado lilás enorme da Bibi. Trocar a cor e o formato do cabelo resolve.
+- **Zeca Foguete:** eles têm um astronauta (Alex) com traje e capacete. O Zeca planejado (capacete
+  de aquário, roupa de alumínio) entra no mesmo lugar; precisa de outra ideia ou de um desenho
+  muito diferente.
+- Pastelzinho x o cachorro-quente deles: comida fantasiada é o mesmo tipo de piada, mas pastel é
+  outro objeto e outro desenho; risco baixo.
 
 ## Estrutura de uma partida (confirmado por texto)
 
@@ -38,7 +65,7 @@ completar (você escolhe):
 
 ## Tela por tela
 
-| Momento | O que as fontes dizem | Ver na captura | O que levamos para o nosso |
+| Momento | O que as análises dizem | O que conferir nas capturas (ver seção acima) | O que levamos para o nosso |
 |---|---|---|---|
 | Tela inicial | Nenhuma análise descreve. | Logotipo, música, como o "aperte para começar" vira conexão dos celulares. | Abertura curta com Clóvis e o QR já visível; nada de tela parada. |
 | Seleção de personagens | Oito bonecos excêntricos (bandido do faroeste, roupa de cachorro-quente, alpinista, cientista de gelatina) e selfie com um acessório do personagem por cima. [WP][W] | Pose de cada um ao ser escolhido; quanto tempo dura; como mostra que já foi escolhido. | Camarim (complemento 4): entrada própria, pose, frase com humor. Selfie fica para fase posterior. |
