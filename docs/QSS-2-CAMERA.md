@@ -27,10 +27,28 @@ Renderizadas por `arte/quem-sabe-sobe/animar_elenco.py` (quadros a 12 qps, folha
 | `entrada` | 18 (1,5 s) | não | camarim, ao escolher o personagem; abertura |
 | `acertou` | 8 | sim | revelação, para quem acertou |
 | `errou` | 12 | sim | revelação, para quem errou ou não respondeu |
-| `vitoria` | 12 | sim | pódio (vencedor) e topo da pirâmide |
+| `vitoria` | 12 | sim | topo da pirâmide e placar (líder) |
+| `celebra` | 24 (2 s) | sim | pódio: comemoração própria do vencedor |
 
-Próximas ações (depois da aprovação desta leva): `sabotado` (uma por carta: gelo, gosma, traças),
-`pensando` (respirando, olhando a pergunta) e a celebração própria de cada personagem no pódio.
+Expressões: em `errou` o rosto fica triste (olhar para o chão, sobrancelha de preocupado, boca em
+arco para baixo); em `acertou`, `vitoria` e `celebra`, boca mais aberta e sobrancelha erguida.
+
+Comemoração própria (`celebra`): Jandir dá uma volta no lugar com o punho no alto (a outra mão
+no bigode); Bibi rebola com as mãos abanando; Capitã Caju bate continência e estufa o peito;
+Rainha sambando com os braços alternando; DJ arranha o disco e aponta para o alto; Zeca
+decola como um foguete; Faísca dá soco no ar com a lâmpada acesa; Pastelzinho pula girando e o
+chapéu voa.
+
+Próximas ações: `sabotado` (uma por carta: gelo, gosma, traças) e `pensando` (respirando,
+olhando a pergunta).
+
+### Clóvis
+
+Fica atrás do púlpito. Quatro gestos do braço livre (`QSS_GESTO`): `aceno` (abertura, despedida),
+`aponta` ("Valendo!", pergunta), `comemora` (virada, vitória, todos acertaram) e `espanto`
+(sabotagem, ninguém acertou). A cabeça não mexe entre gestos, então as quatro bocas são recortes
+pequenos por cima de qualquer gesto (`clovis_camadas.py`), trocados pela linha do tempo da fala.
+O gesto é escolhido pelo gatilho da fala (o mesmo nome de `falas_clovis.json`).
 
 ## Momento a momento
 
@@ -103,8 +121,8 @@ Tempos entre parênteses: duração da fase no `regras.js`.
 ### Pódio (`podio`)
 - Corte para o pódio: cilindro vermelho de purpurina para o vencedor, os outros em volta (benchmark,
   item 8), confete na interface.
-- Vencedor faz `vitoria` (e, depois, a celebração própria do personagem); os outros `acertou` em
-  meia velocidade (bater palma fica para a próxima leva).
+- Vencedor faz `celebra` (a comemoração própria do personagem); os outros `acertou` em meia
+  velocidade. Clóvis em `comemora` com a fala de vitória.
 
 ## O que falta medir
 

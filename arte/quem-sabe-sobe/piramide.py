@@ -164,8 +164,8 @@ for x in (-6, 6):
     sp.data.spot_blend = 0.5
     sp.data.color = (1.0, 0.85, 0.7)
     sp.rotation_euler = (Vector((0, 3, 2)) - sp.location).to_track_quat("-Z", "Y").to_euler()
-kit.mundo("#F6EEFF", 0.9)
-bpy.context.scene.view_settings.exposure = 0.0
+kit.mundo("#F6EEFF", 0.45)
+bpy.context.scene.view_settings.exposure = -0.3
 # câmera acima da base: o piso de cada degrau precisa aparecer (é onde os bonecos ficam)
 cam = kit.camera(local=(0, -10.5, 4.4), alvo=(0, 3.4, 2.75), lente=36, foco=13, abertura=11)
 kit.render(saida, LARG, ALT, AMOSTRAS)

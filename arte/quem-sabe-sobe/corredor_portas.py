@@ -132,7 +132,7 @@ def cortina(nome, x0, larg, alt, y, material, dobras=7, profundidade=0.08, puxad
 
 
 # ---------------------------------------------------------------- materiais
-PAREDE = kit.madeira_pintada("#CBB8F2", "parede_tabuas", desgaste=0.04)
+PAREDE = kit.madeira_pintada("#B9A0EE", "parede_tabuas", desgaste=0.04)
 BATENTE = kit.madeira_pintada("#F4EFE6", "batente_creme", desgaste=0.05)
 DOURADO = kit.metal_pintado("#C9A24D", "dourado")
 VELUDO = kit.feltro("#B3123E", "veludo")
@@ -211,8 +211,8 @@ for x0 in XS:
     sp.data.color = (1.0, 0.9, 0.75)
     sp.rotation_euler = (Vector((x0, PAREDE_Y, 1.6)) - sp.location).to_track_quat("-Z", "Y").to_euler()
 # claro e pastel, como no benchmark (4/12/2026): nada do roxo escuro da primeira versão
-kit.mundo("#F6EEFF", 0.9)
-bpy.context.scene.view_settings.exposure = 0.0
+kit.mundo("#F6EEFF", 0.45)
+bpy.context.scene.view_settings.exposure = -0.3
 cam = kit.camera(local=(0, -10.5, 2.3), alvo=(0, 0, 2.45), lente=30, foco=10.5, abertura=11)
 kit.render(saida, LARG, ALT, AMOSTRAS)
 

@@ -270,10 +270,27 @@ def mao(nome, c, abertura=1.0, fechada=False):
     return bolhas(nome, els, MAO_PELE, 0.02)
 
 
-# braço esquerdo dele (à direita na tela) aberto: "Boa noite, auditório!"
-tubo("braco_aberto", [Vector((0.72, 0, OMBRO - 0.1)), Vector((1.25, -0.2, OMBRO - 0.15)), Vector((1.65, -0.35, OMBRO + 0.35))], [0.2, 0.18, 0.15], PALETO, 8)
-tubo("punho_aberto", [Vector((1.62, -0.34, OMBRO + 0.33)), Vector((1.7, -0.37, OMBRO + 0.45))], [0.17, 0.17], CAMISA, 6)
-mao("mao_aberta", (1.76, -0.4, OMBRO + 0.62), 1.4)
+# braço livre (o esquerdo dele, à direita na tela): o gesto muda com QSS_GESTO; o braço do microfone e
+# a cabeça ficam parados, então as quatro bocas servem para qualquer gesto (camadas por cima).
+#   aceno     "Boa noite, auditório!" (padrão)
+#   aponta    "Valendo!": aponta para a plateia
+#   comemora  punho fechado lá no alto (virada, vitória)
+#   espanto   mão aberta perto do rosto (sabotagem, ninguém acertou)
+GESTO = os.environ.get("QSS_GESTO", "aceno")
+BRACO_LIVRE = {
+    "aceno": ([(1.25, -0.2, -0.15), (1.65, -0.35, 0.35)], (1.76, -0.4, 0.62), 1.4, False),
+    "aponta": ([(1.2, -0.45, -0.05), (1.55, -1.0, 0.1)], (1.6, -1.25, 0.18), 0.5, False),
+    "comemora": ([(1.1, -0.15, 0.35), (1.25, -0.2, 1.05)], (1.27, -0.22, 1.3), 1.0, True),
+    "espanto": ([(1.15, -0.5, -0.35), (0.95, -0.85, 0.15)], (0.92, -0.92, 0.42), 1.5, False),
+}[GESTO]
+pts = [Vector((0.72, 0, OMBRO - 0.1))] + [Vector((x, y, OMBRO + z)) for x, y, z in BRACO_LIVRE[0]]
+tubo("braco_aberto", pts, [0.2, 0.18, 0.15], PALETO, 8)
+fim = pts[-1]
+direcao = (fim - pts[-2]).normalized()
+tubo("punho_aberto", [fim - direcao * 0.03, fim + direcao * 0.1], [0.17, 0.17], CAMISA, 6)
+c_mao = Vector(BRACO_LIVRE[1])
+c_mao.z += OMBRO
+mao("mao_aberta", c_mao, BRACO_LIVRE[2], fechada=BRACO_LIVRE[3])
 # braço direito segurando o microfone junto à boca
 tubo("braco_mic", [Vector((-0.72, 0, OMBRO - 0.1)), Vector((-1.05, -0.45, OMBRO - 0.45)), Vector((-0.78, -0.95, OMBRO - 0.05))], [0.2, 0.18, 0.15], PALETO, 8)
 tubo("punho_mic", [Vector((-0.8, -0.93, OMBRO - 0.08)), Vector((-0.75, -0.98, OMBRO + 0.02))], [0.17, 0.17], CAMISA, 6)
