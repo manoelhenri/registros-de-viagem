@@ -311,12 +311,12 @@ function posicoes(n, lobby) {
 }
 
 function poseDe(j, e, desde, lider) {
-  if (e.fase === "revelacao") { const r = e.revelacao && e.revelacao.respostas[j.id]; return r && r.ganho > 0 ? "comemorando" : "sabotado"; }
+  if (e.fase === "revelacao") { const r = e.revelacao && e.revelacao.respostas[j.id]; return r && r.ganho > 0 ? "acertou" : "errou"; }
   if (e.fase === "desafio_rev") { const r = e.desafioRev && e.desafioRev.resultados[j.id]; return r && r.acertos >= 3 ? "comemorando" : "parado"; }
   if (e.fase === "intro") return desde < 2600 ? "correndo" : "comemorando";
   if (e.fase === "leitura" && desde < 1800) return "correndo";
   if ((e.fase === "leitura" || e.fase === "resposta") && j.sabotagens.length) return desde > 2000 || e.fase === "resposta" ? "sabotado" : "correndo";
-  if (e.fase === "placar" && j.id === lider) return "comemorando";
+  if (e.fase === "placar" && j.id === lider) return "vitoria";
   return "parado";
 }
 
@@ -543,7 +543,7 @@ function podio(e) {
   const pos = [2, 1, 3];
   const blocos = lugares.map((j, i) => j
     ? `<div class="podio-lugar" style="--cor:${COR_PERSONAGEM[j.personagem]};animation-delay:${[0.6, 1.2, 0][i]}s">
-        ${boneco(j.personagem, { pose: pos[i] === 1 ? "comemorando" : "parado", tamanho: pos[i] === 1 ? 330 : 260 })}
+        ${boneco(j.personagem, { pose: pos[i] === 1 ? "celebra" : "parado", tamanho: pos[i] === 1 ? 330 : 260 })}
         <div class="podio-bloco" style="height:${alturas[i]}px"><b>${pos[i]}º</b><span>${esc(j.nome)}</span>
         <small>${j.degrau >= DEGRAUS ? "chegou ao topo" : "degrau " + j.degrau} · ${milhar(j.pontos)} pts</small></div></div>`
     : `<div class="podio-lugar vazio"></div>`).join("");

@@ -42,6 +42,7 @@ h1{font:800 clamp(28px,4vw,44px)/1.05 "Baloo 2",system-ui,sans-serif;margin:0 0 
   <div class="barra">
     <button data-acao="acertou">Acertou</button>
     <button data-acao="errou">Errou</button>
+    <button data-acao="sabotado">Sabotado</button>
     <button data-acao="vitoria">Vitória</button>
     <button data-acao="celebra">Comemoração própria</button>
     <button data-acao="parado" class="sec">Parado</button>
@@ -63,7 +64,7 @@ const ELENCO = [
   ["zeca", "Zeca Foguete", "#00B4D8", "Três, dois, um... já sei a resposta!"],
   ["faisca", "Professora Faísca", "#FF4FA3", "Eureca! Quer dizer... cheguei!"]
 ];
-const QUADROS = { entrada: 18, vitoria: 12, acertou: 8, errou: 12, celebra: 24 };
+const QUADROS = { entrada: 18, vitoria: 12, acertou: 8, errou: 12, celebra: 24, sabotado: 12 };
 const QW = 360, QH = 480, PES = 436; // quadro do sprite e linha dos pés dentro dele
 const VAGAS = 6, ESC = 1.25;
 const tela = document.getElementById("tela"), c = tela.getContext("2d");

@@ -242,6 +242,7 @@ CHAVES_ACAO = {
     "acertou": [(0.0, 0.0, 0.05, 0.3, 0.3), (0.5, 0.2, -0.05, 1.0, 0.1), (1.0, 0.0, 0.05, 0.3, 0.3)],
     "errou": [(0.0, 0.0, 0.12, 0.0, 0.2), (0.5, 0.0, 0.16, 0.05, 0.25), (1.0, 0.0, 0.12, 0.0, 0.2)],
     "vitoria": CHAVES,
+    "sabotado": [(0.0, 0.0, 0.08, 0.85, 0.2), (0.25, 0.0, 0.12, 0.65, 0.25), (0.5, 0.0, 0.08, 0.85, 0.2), (0.75, 0.0, 0.12, 0.65, 0.25), (1.0, 0.0, 0.08, 0.85, 0.2)],
     # celebração própria: pula girando no ar, e o chapéu de cozinheiro voa
     "celebra": [(0.0, 0.0, 0.0, 0.4, 0.0), (0.2, 0.0, 0.15, 0.2, 0.7), (0.5, 0.9, -0.1, 1.0, 0.1), (0.8, 0.0, 0.15, 0.8, 0.7), (1.0, 0.0, 0.0, 0.4, 0.0)],
 }
@@ -269,7 +270,7 @@ costura_aba(p, sobe)
 if POSE == "quadro":
     antes = set(bpy.data.objects)
     no_ar = PULO > 0.12
-    if ACAO == "errou":  # cara triste: olha para o chão, sobrancelha de preocupado, boquinha em "o"
+    if ACAO in ("errou", "sabotado"):  # cara triste: olha para o chão, sobrancelha de preocupado, boquinha em "o"
         for nome, x, z in (("olho_e", -0.27, 0.62), ("olho_d", 0.27, 0.62)):
             o = olho_pintado(nome, p, x, z, 0.17, 0.18, olhar=(0.0, -0.35))
             o.location.z += sobe

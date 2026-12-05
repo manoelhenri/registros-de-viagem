@@ -34,6 +34,7 @@ SPRITE = os.environ.get("QSS_SPRITE") == "1"
 #   vitoria  pulinhos com os dois braços para cima (repete)
 #   acertou  soco no ar com um braço (repete)
 #   errou    murcha, braços caídos, cara triste (repete)
+#   sabotado treme com as mãos na cabeça (o efeito da carta vem por cima, na interface)
 #   celebra  comemoração própria de cada personagem no pódio (repete)
 ACAO = os.environ.get("QSS_ACAO", "parado")
 T = float(os.environ.get("QSS_T", "0"))
@@ -73,7 +74,7 @@ METABALL = 1 / 0.575
 def corpo(nome, elementos, material, resolucao=0.03):
     els = [(t, c, r * METABALL if t in ("BALL", "ELLIPSOID") else r, e) for t, c, r, e in elementos]
     return bolhas(nome, els, material, resolucao)
-TRISTE = ACAO == "errou"
+TRISTE = ACAO in ("errou", "sabotado")
 ALEGRE = ACAO in ("acertou", "vitoria", "celebra")
 
 
@@ -181,6 +182,9 @@ def pose_do_braco(ombro, cotovelo, mao, dedos, abertura):
             w = _onda((T - 0.7) / 0.3, 1.5)
             return em(0.4, -0.08, 0.3), em(0.42 + 0.15 * w, -0.15, 0.78), "aberta", 1.4
         return em(0.3, -0.05, -0.3), em(0.42, -0.15, -0.55), "aberta", 1.0
+    if ACAO == "sabotado":  # mãos na cabeça, se protegendo, tremendo
+        w = _onda(T, 3)
+        return em(0.38, -0.3, 0.25), em(0.15 + 0.05 * w, -0.5, 0.62), "aberta", 1.3
     if ACAO == "celebra":
         r = celebracao_braco(lado, em)
         if r:
@@ -257,6 +261,8 @@ def corpo_inteiro():
         return 0.35 * pulo, 1 - 0.04 * pulo, 1 + 0.06 * pulo, 0.0, 0.12 * _onda(T)
     if ACAO == "celebra":
         return celebracao_corpo()
+    if ACAO == "sabotado":  # treme e encolhe
+        return 0.0, 1.03, 0.94, 0.07 * _onda(T, 3), 0.12 * _onda(T, 2)
     if ACAO == "acertou":
         sobe = math.sin(math.pi * T)
         return 0.12 * sobe, 1.0, 1 + 0.04 * sobe, 0.0, 0.0

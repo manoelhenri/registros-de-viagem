@@ -7,6 +7,8 @@
 // corpo inteiro, de frente, com os pés encostando na base, em personagens/<id>/<pose>.png e
 // registre em ARTE abaixo. Se faltar uma pose, o jogo usa a imagem "parado" com animação.
 // Ex.: bibi: { parado: "personagens/bibi/parado.png", comemorando: "personagens/bibi/comemorando.png" },
+import { sprite } from "./arte2.js";
+
 export const ARTE = {};
 
 export const POSES = ["parado", "correndo", "comemorando", "sabotado"];
@@ -31,7 +33,16 @@ const SVG = {
 let contador = 0;
 
 /** Devolve o HTML do personagem. tamanho = altura em pixels. */
+// poses da arte 2.0 que o desenho em vetor não tem: cai na pose parecida
+const POSE_VETOR = { acertou: "comemorando", vitoria: "comemorando", celebra: "comemorando", errou: "sabotado", entrada: "correndo" };
+
 export function boneco(id, { pose = "parado", tamanho = 220, falando = false, classe = "" } = {}) {
+  // arte 2.0 em teste (?arte=2): só nos tamanhos de TV; no celular os desenhos pequenos seguem em vetor
+  if (tamanho >= 120 && !classe) {
+    const s = sprite(id, pose, tamanho);
+    if (s) return s;
+  }
+  pose = POSE_VETOR[pose] || pose;
   const largura = Math.round((tamanho * 200) / 280);
   const classes = `boneco pose-${pose}${falando ? " falando" : ""}${classe ? " " + classe : ""}`;
   const img = ARTE[id] && (ARTE[id][pose] || ARTE[id].parado);

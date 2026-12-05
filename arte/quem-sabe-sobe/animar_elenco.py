@@ -16,7 +16,7 @@ from PIL import Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 QPS = 12
-QUADROS = {"entrada": 18, "vitoria": 12, "acertou": 8, "errou": 12, "celebra": 24}
+QUADROS = {"entrada": 18, "vitoria": 12, "acertou": 8, "errou": 12, "celebra": 24, "sabotado": 12}
 TODOS = ["jandir", "bibi", "pastelzinho", "caju", "rainha", "dj", "zeca", "faisca"]
 
 pasta = sys.argv[1]
@@ -72,4 +72,8 @@ arq_indice = os.path.join(pasta, "folhas.json")
 antigo = json.load(open(arq_indice)) if os.path.exists(arq_indice) else {}
 antigo.update(indice)
 json.dump(antigo, open(arq_indice, "w"), indent=1, sort_keys=True)
+# a mesma coisa como módulo JS, para o jogo importar sem esperar um fetch (static-jogos/quem-sabe-sobe/arte2/)
+with open(os.path.join(pasta, "folhas.js"), "w") as f:
+    f.write("// Gerado por arte/quem-sabe-sobe/animar_elenco.py: recorte de cada folha de sprite.\n")
+    f.write("export const FOLHAS = " + json.dumps(antigo, sort_keys=True, separators=(",", ":")) + ";\n")
 print("ok índice", arq_indice, flush=True)

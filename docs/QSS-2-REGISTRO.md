@@ -4,6 +4,26 @@ Diário das etapas: o que foi feito, como foi testado, decisões e pendências. 
 "Teste real" = rodou de verdade (Node, navegador automatizado ou wrangler local). "Simulação" =
 modelo com hipóteses declaradas, não gente jogando.
 
+## 4/12/2026 (noite): reação de sabotado e bonecos novos na TV de verdade
+
+Aprovado pelo dono ("continue").
+
+- **Ação `sabotado`** (12 quadros): treme e encolhe com as mãos na cabeça e cara de preocupado; o
+  efeito da carta (gelo, gosma, traças) continua vindo por cima, na interface. Pastelzinho também.
+- **Ligado no jogo, atrás de chave:** `arte2.js` + `arte2/` (48 folhas WebP + `folhas.js`, 4 MB).
+  `boneco()` em `personagens.js` usa a folha quando `?arte=2` está no endereço e o tamanho é de TV
+  (120 px ou mais); sem a chave, nada muda. Animação só com CSS (`steps()`), sem JavaScript por
+  quadro. Poses novas no `tv.js`: `acertou`/`errou` na revelação, `vitoria` para o líder no
+  placar, `celebra` para o campeão no pódio; o vetor cai na pose parecida (`POSE_VETOR`).
+- **Teste real** (Playwright, 1920x1080, `?demo=tv&arte=2`, 48 s de partida com robôs): bonecos
+  novos na fila da TV em todas as fases, quem errou com cara triste na revelação, pés no pedestal,
+  sem erro de JavaScript (o único erro do console é a fonte do Google bloqueada no ambiente).
+  ES2019 conferido com acorn nos quatro arquivos; 18 testes do motor passando; `npm run
+  build:jogos` copia `arte2/`.
+- Camarim com o botão "Sabotado".
+- Ainda no vetor: Clóvis na TV (as camadas dele existem, falta ligar), cenário de fundo da TV
+  (ainda o roxo escuro antigo) e o celular.
+
 ## 4/12/2026 (fim de tarde): expressões, comemoração própria, Pastelzinho e gestos do Clóvis
 
 Aprovado pelo dono ("pode seguir").
