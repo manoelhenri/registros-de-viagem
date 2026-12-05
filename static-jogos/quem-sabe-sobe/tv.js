@@ -4,6 +4,7 @@
 // Tudo funciona pelas setas e pelo OK do controle remoto (ver navegarPorSetas).
 // Sem "?." e "??": o navegador das TVs Samsung de 2019 a 2021 não entende (ver comum.js).
 import { boneco } from "./personagens.js";
+import { ARTE2 } from "./arte2.js";
 import { liberarSom, alternarMudo, estaMudo, som } from "./som.js";
 import { esc, por, milhar, idAleatorio, conectar, OPCOES, lampadas, relogio, atualizarRelogios, contar, confete, manterTelaAcesa, confirmar, desenharQR, estaPronto } from "./comum.js";
 import qrcode from "./qrcode.js";
@@ -163,7 +164,7 @@ export function iniciarTV(raiz) {
     const naPiramide = e.fase.indexOf("piramide") === 0;
     const agora = conexao.agora();
 
-    $("palco").className = "palco fase-" + e.fase + (e.pergunta && e.pergunta.dobro && e.fase !== "lobby" ? " dobro" : "");
+    $("palco").className = "palco fase-" + e.fase + (e.pergunta && e.pergunta.dobro && e.fase !== "lobby" ? " dobro" : "") + (ARTE2 ? " arte2" : "");
     $("b-liberar-som").hidden = somLiberado || estaMudo();
     por($("topo"), topo(e));
     por($("centro"), centro(e, desde, agora));
@@ -277,11 +278,22 @@ function topo(e) {
 }
 
 // ---------------- Apresentador ----------------
+// Gesto do Clóvis pela fase (na arte 2.0 são quatro gestos; o desenho em vetor cai no parado):
+// "Valendo!" aponta para a sala; revelação comemora, a não ser que ninguém tenha acertado (espanto).
+function gestoDoClovis(e) {
+  if (e.fase === "leitura" || e.fase === "piramide_intro") return "aponta";
+  if (e.fase === "revelacao") {
+    const rs = e.revelacao ? Object.keys(e.revelacao.respostas).map((k) => e.revelacao.respostas[k]) : [];
+    return rs.length && !rs.some((r) => r.ganho > 0) ? "espanto" : "comemorando";
+  }
+  if (e.fase === "desafio_rev" || e.fase === "placar") return "comemorando";
+  return "parado";
+}
 function desenharApresentador(el, e) {
   if (e.fase === "podio") { por(el, ""); el._chave = null; el._fala = null; return; }
   const intro = e.fase === "intro";
   el.classList.toggle("no-centro", intro);
-  const pose = e.fase === "revelacao" || e.fase === "desafio_rev" ? "comemorando" : "parado";
+  const pose = gestoDoClovis(e);
   const chave = pose + "-" + intro;
   if (el._chave !== chave) {
     el._chave = chave;

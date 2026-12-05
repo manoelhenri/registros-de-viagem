@@ -34,7 +34,7 @@ let contador = 0;
 
 /** Devolve o HTML do personagem. tamanho = altura em pixels. */
 // poses da arte 2.0 que o desenho em vetor não tem: cai na pose parecida
-const POSE_VETOR = { acertou: "comemorando", vitoria: "comemorando", celebra: "comemorando", errou: "sabotado", entrada: "correndo" };
+const POSE_VETOR = { acertou: "comemorando", vitoria: "comemorando", celebra: "comemorando", errou: "sabotado", entrada: "correndo", aponta: "parado", espanto: "parado" };
 
 export function boneco(id, { pose = "parado", tamanho = 220, falando = false, classe = "" } = {}) {
   // arte 2.0 em teste (?arte=2): só nos tamanhos de TV; no celular os desenhos pequenos seguem em vetor

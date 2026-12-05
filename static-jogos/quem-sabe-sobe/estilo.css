@@ -624,3 +624,16 @@ a.cel-botao { display: block; text-decoration: none; text-align: center; }
 .cel-envio.envio-enviando, .cel-envio.envio-lento { opacity: .85; animation: pulsaCel .8s infinite alternate; }
 .cel-envio.envio-confirmada { background: #1FD1C1; color: #0b2b33; }
 .cel-envio.envio-recusada, .cel-envio.envio-encerrado, .cel-envio.envio-offline { background: #FF4FA3; color: #fff; }
+
+/* ---------- Arte 2.0 em teste (?arte=2): palco claro e pastel, como no benchmark ---------- */
+.palco.arte2 .fundo { background: linear-gradient(180deg, #c9bcf4 0%, #e6c6f0 45%, #ffd3e3 78%); }
+.palco.arte2.dobro .fundo { background: linear-gradient(180deg, #f5b3cf 0%, #ffc6b0 60%, #ffe0b8 85%); }
+.palco.arte2 .piso { background: linear-gradient(180deg, #fff0d6 0%, #f0d8b2 100%); box-shadow: 0 -6px 30px #c9a24d33; }
+.palco.arte2 .piso::before { background: repeating-linear-gradient(90deg, transparent 0 158px, #c9a24d33 158px 160px); }
+.palco.arte2 .holofote { opacity: .3; mix-blend-mode: normal; }
+.palco.arte2 .brilhos i { background: #E8B64A; box-shadow: 0 0 8px #E8B64A; }
+/* textos que ficam direto sobre o fundo: escuros no palco claro */
+.palco.arte2 .titulo-fase, .palco.arte2 .desafio h1 { color: #3B1A5E; text-shadow: 0 4px 0 #ffffffaa; }
+.palco.arte2 .dica-fase, .palco.arte2 .desafio-escala, .palco.arte2 .campeao-sub { color: #3B1A5E; opacity: 1; }
+.palco.arte2 .campeao { color: #C8102E; text-shadow: 0 6px 0 #E8B64A, 0 0 30px #ffffffaa; }
+.palco.arte2 .podio-resto { background: #3B1A5Ecc; color: #fff; }

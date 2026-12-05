@@ -7,6 +7,7 @@
 // ações caírem no mesmo lugar. A animação é só CSS: background-position com steps(n), sem JavaScript
 // por quadro, então a interface continua a 60 qps e a arte troca de quadro a cada 83 ms.
 import { FOLHAS } from "./arte2/folhas.js";
+import { CLOVIS } from "./arte2/clovis.js";
 
 const QPS = 12;
 const PES = 436; // linha dos pés dentro do quadro de 360x480
@@ -38,7 +39,7 @@ const ACAO = {
 
 const criadas = {};
 function regra(chave, n, w) {
-  if (criadas[chave]) return;
+  if (chave && criadas[chave]) return;
   criadas[chave] = true;
   let estilo = document.getElementById("qss-folhas");
   if (!estilo) {
@@ -47,12 +48,34 @@ function regra(chave, n, w) {
     estilo.textContent = ".folha{position:relative;display:block;pointer-events:none}.folha>i{position:absolute;display:block;background-repeat:no-repeat}";
     document.head.appendChild(estilo);
   }
+  if (!chave) return;
   estilo.textContent += "@keyframes " + chave + "{from{background-position:0 0}to{background-position:-" + w + "px 0}}";
+}
+
+// Clóvis: um gesto parado (imagem só) e a boca por cima, numa fileira de 4 (fechada, A, E, O).
+// Com a classe "falando" (posta pelo tv.js enquanto o balão aparece) a boca troca a 12 qps.
+const GESTO_CLOVIS = { parado: "aceno", correndo: "aceno", comemorando: "comemora", aponta: "aponta", espanto: "espanto" };
+const CSS_CLOVIS = ".clovis2{position:relative;display:block}.clovis2>b{position:absolute;display:block;background-repeat:no-repeat;background-size:400% 100%;background-position:0 0}" +
+  ".clovis2.falando>b{animation:clovisFala .667s steps(1) infinite}" +
+  "@keyframes clovisFala{0%{background-position:33.333% 0}12.5%{background-position:100% 0}25%{background-position:66.667% 0}37.5%{background-position:0 0}" +
+  "50%{background-position:33.333% 0}62.5%{background-position:66.667% 0}75%{background-position:100% 0}87.5%{background-position:0 0}}";
+
+function clovis(pose, tamanho) {
+  regra("", 0, 0);
+  const estilo = document.getElementById("qss-folhas");
+  if (estilo.textContent.indexOf("clovisFala") < 0) estilo.textContent += CSS_CLOVIS;
+  const g = GESTO_CLOVIS[pose] || "aceno";
+  const esc = (tamanho * 1.15) / CLOVIS.h;
+  const w = Math.round(CLOVIS.w * esc), h = Math.round(CLOVIS.h * esc), b = CLOVIS.boca;
+  return '<div class="boneco clovis2 pose-' + pose + '" style="width:' + w + "px;height:" + h + "px;background:url(arte2/clovis-" + g + '.webp) 0 0/100% 100% no-repeat" aria-hidden="true">' +
+    '<b style="left:' + Math.round(b.x * esc) + "px;top:" + Math.round(b.y * esc) + "px;width:" + Math.round(b.w * esc) + "px;height:" + Math.round(b.h * esc) +
+    'px;background-image:url(arte2/clovis-bocas.webp)"></b></div>';
 }
 
 /** HTML do boneco em sprite, ou null se não houver folha (o chamador cai no desenho em vetor). */
 export function sprite(id, pose, tamanho) {
   if (!ARTE2) return null;
+  if (id === "clovis") return clovis(pose, tamanho);
   const quem = ID[id] || id;
   const a = ACAO[pose] || ACAO.parado;
   const k = quem + "-" + a[0];

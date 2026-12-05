@@ -4,6 +4,22 @@ Diário das etapas: o que foi feito, como foi testado, decisões e pendências. 
 "Teste real" = rodou de verdade (Node, navegador automatizado ou wrangler local). "Simulação" =
 modelo com hipóteses declaradas, não gente jogando.
 
+## 4/12/2026 (fim da noite): Clóvis novo e palco claro na TV
+
+Aprovado pelo dono ("siga").
+
+- **Clóvis 2.0 na TV** (com `?arte=2`): `clovis_camadas.py` gera os quatro gestos recortados, a
+  fileira de bocas e `arte2/clovis.js`. O gesto muda pela fase (`gestoDoClovis()`): aponta na
+  leitura e na abertura da Pirâmide, comemora na revelação, no desafio e no placar, espanto quando
+  ninguém acertou, aceno no resto. Enquanto o balão aparece, a boca troca a 12 qps só com CSS.
+- **Palco claro** com a chave: fundo lilás e rosa, piso creme, brilhos dourados; títulos e dicas
+  que ficam direto sobre o fundo passaram para tinta escura (eram brancos).
+- **Teste real** (Playwright com relógio acelerado, `?demo=tv&arte=2`): partida inteira, das
+  12 fases da intro ao pódio, com captura de cada uma; nenhum erro de JavaScript. Campeã no pódio
+  com a comemoração própria. 18 testes do motor passando; ES2019 conferido.
+- Pendências: portas ainda roxas escuras (destoam do palco claro, mas leem bem), lobby não
+  conferido com a arte nova (precisa do servidor local), celular segue no vetor.
+
 ## 4/12/2026 (noite): reação de sabotado e bonecos novos na TV de verdade
 
 Aprovado pelo dono ("continue").

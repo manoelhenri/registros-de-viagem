@@ -47,3 +47,26 @@ fundo.alpha_composite(teste)
 fundo.convert("RGB").save(os.path.join(saida, "teste-emenda.png"))
 area = (x1 - x0) * (y1 - y0) / (base.size[0] * base.size[1])
 print("ok", saida, "boca", (x0, y0, x1, y1), f"{area:.1%} da imagem")
+
+# Versão para o jogo (static-jogos/quem-sabe-sobe/arte2/): os gestos recortados pela mesma caixa,
+# as quatro bocas numa fileira (fechada, A, E, O) para o CSS trocar com steps() enquanto ele fala,
+# e o módulo clovis.js com as medidas. Uso: ... clovis_camadas.py <renders> <saida> <pasta_do_jogo>
+if len(sys.argv) > 3:
+    jogo = sys.argv[3]
+    gs = {g: Image.open(os.path.join(entrada, f"gesto-{g}.png")).convert("RGBA") for g in GESTOS}
+    u = None
+    for im in gs.values():
+        b = im.getchannel("A").point(lambda a: 255 if a > 4 else 0).getbbox()
+        u = b if u is None else (min(u[0], b[0]), min(u[1], b[1]), max(u[2], b[2]), max(u[3], b[3]))
+    for g, im in gs.items():
+        im.crop(u).save(os.path.join(jogo, f"clovis-{g}.webp"), quality=85, method=6)
+    bw, bh = x1 - x0, y1 - y0
+    fileira = Image.new("RGBA", (bw * 4, bh), (0, 0, 0, 0))
+    for i, b in enumerate(("fechada", "A", "E", "O")):
+        fileira.alpha_composite(Image.open(os.path.join(saida, f"boca-{b}.webp")).convert("RGBA"), (i * bw, 0))
+    fileira.save(os.path.join(jogo, "clovis-bocas.webp"), quality=90, method=6)
+    medidas = {"w": u[2] - u[0], "h": u[3] - u[1], "boca": {"x": x0 - u[0], "y": y0 - u[1], "w": bw, "h": bh}, "gestos": GESTOS}
+    with open(os.path.join(jogo, "clovis.js"), "w") as f:
+        f.write("// Gerado por arte/quem-sabe-sobe/clovis_camadas.py: medidas das camadas do Clóvis.\n")
+        f.write("export const CLOVIS = " + json.dumps(medidas, separators=(",", ":")) + ";\n")
+    print("ok jogo", jogo, medidas)
